@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kult-Turm Quiz – Punkte</title>
+<meta name="claude:search" content="Punktetabelle für einen Quizabend: Teams erfassen, Punkte pro Runde eintragen und den Zwischenstand als gestapeltes Balkendiagramm zeigen, sortiert nach Gesamtpunkten. Ein grosser Präsentationsmodus für Beamer zeigt die Rangliste nach jeder Runde. Ähnlich einer Pub-Quiz-Scoreboard- oder Rangliste-App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#141016);--panel:light-dark(#fff,#1f1922);--ink:light-dark(#18131b,#f3eef5);--mute:light-dark(#6b6370,#a79fae);
+--line:light-dark(#e2dcd3,#352c39);--acc:#ff5a36;--stage:#141016;
+--r1:#ff5a36;--r2:#ffb000;--r3:#2ec4b6;--r4:#3a86ff;--r5:#c86bfa;--r6:#ff4f9a;--r7:#9ccc3a;--r8:#8d99ae}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.ghost{background:none;border-color:transparent;color:var(--mute)}
+input{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 12px;width:100%}
+header{background:var(--stage);color:#f3eef5;padding:28px 16px 30px}
+header .in,main{max-width:1240px;margin:0 auto}
+header .in{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(36px,6vw,52px)}
+header h1 span{color:var(--acc)}
+header p{margin:6px 0 0;color:#b9b0bf}
+header button{background:#2a222e;border-color:#3d3342;color:#fff}
+header button.pri{background:var(--acc);border-color:var(--acc)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+main{padding:24px 16px 60px;display:grid;gap:28px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+section h2{font-size:28px;margin-bottom:4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.grid{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+th.t,td.t{text-align:start;min-width:170px}
+td.t input{font-weight:600}
+td input.sc{width:58px;text-align:center;padding:0 4px}
+td input.sc.bad{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+td.sum{font-weight:800;font-size:20px;min-width:56px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+.status{font-size:13px;color:var(--mute)}
+/* chart */
+.chart{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:2.4em minmax(0,12em) minmax(0,1fr) 3em;gap:12px;align-items:center}
+.rank{font-family:Anton,Impact,sans-serif;font-size:1.5em;text-align:end;color:var(--mute)}
+.name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:2.2em;display:flex;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--mute) 12%,transparent)}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;color:#141016;font-weight:800;font-size:.85em;transition:width .9s cubic-bezier(.2,.8,.2,1);overflow:hidden;white-space:nowrap}
+.seg+.seg{border-inline-start:2px solid var(--panel)}
+.tot{font-family:Anton,Impact,sans-serif;font-size:1.6em;text-align:end}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:14px}
+.empty{color:var(--mute);padding:20px 0}
+/* stage */
+#stage{position:fixed;inset:0;background:var(--stage);color:#f3eef5;z-index:10;display:none;flex-direction:column;padding:clamp(16px,4vw,48px);overflow:auto;--panel:var(--stage);--mute:#a79fae}
+#stage.on{display:flex}
+#stage .top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+#stage .kick{color:var(--acc);font-weight:800;font-size:clamp(16px,2vw,22px)}
+#stage h2{font-size:clamp(40px,6.5vw,88px)}
+#stage .chart{margin-top:clamp(18px,3vw,40px);font-size:clamp(15px,2vw,26px);gap:.55em}
+#stage .bar.first .name,#stage .bar.first .tot{color:var(--r2)}
+#stage .bar.first .rank{color:var(--r2)}
+#stage .nav{display:flex;gap:8px;flex-wrap:wrap}
+#stage .nav button{background:#2a222e;border-color:#3d3342;color:#fff}
+#stage .legend{font-size:clamp(13px,1.4vw,18px)}
+#stage .hint{margin-top:auto;padding-top:18px;font-size:13px;color:#6f6675}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:22px;max-width:420px}
+.fbtn span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;color:var(--ink);font-size:16px}
+.fbtn:focus-within span{outline:3px solid var(--acc);outline-offset:2px}
+dialog::backdrop{background:#0009}
+textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px}
+@media(max-width:600px){.bar{grid-template-columns:1.6em minmax(0,1fr) 2.4em;row-gap:4px}.bar .name{grid-column:2/4}.bar .track{grid-column:1/3}.bar .rank{grid-row:1}}
+@media(prefers-reduced-motion:reduce){.seg{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div><h1>Kult-Turm <span>Quiz</span></h1><p id="meta">Punkte erfassen und Zwischenstand zeigen</p></div>
+  <div class="acts"><button class="pri" id="show">Zwischenstand zeigen</button></div>
+</div></header>
+
+<main>
+  <section>
+    <h2>Punkte</h2>
+    <p class="sub">Pro Runde die richtigen Antworten eintragen. Die Rangliste rechnet automatisch. <span class="status" id="status"></span></p>
+    <div class="grid"><table id="tbl"></table></div>
+    <div class="row">
+      <button id="addTeam">+ Team</button>
+      <button class="ghost" id="clearPts">Punkte löschen</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="lvTitle">Rangliste</h2>
+    <p class="sub">Vorschau des Zwischenstands, sortiert nach Gesamtpunkten.</p>
+    <div class="chart" id="preview"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section>
+    <h2>Einstellungen</h2>
+    <p class="sub">Gilt für den aktuellen Abend.</p>
+    <div class="cfg">
+      <label>Datum / Titel des Abends<input id="cfgTitle" placeholder="z. B. Sonntag, 20. Dezember"></label>
+      <label>Anzahl Runden<input id="cfgRounds" type="number" min="1" max="8" inputmode="numeric"></label>
+      <label>Fragen pro Runde<input id="cfgQ" type="number" min="1" max="30" inputmode="numeric"></label>
+    </div>
+    <div class="row">
+      <button id="newNight">Neuer Abend (Teams behalten)</button>
+      <button id="backup" class="ghost">Sichern / Laden</button>
+    </div>
+  </section>
+</main>
+
+<div id="stage" role="dialog" aria-label="Zwischenstand">
+  <div class="top">
+    <div><div class="kick" id="stKick"></div><h2 id="stTitle"></h2></div>
+    <div class="nav">
+      <button id="prev" aria-label="Vorherige Runde">‹</button>
+      <button id="next" aria-label="Nächste Runde">›</button>
+      <button id="full">Vollbild</button>
+      <button id="close">Schliessen</button>
+    </div>
+  </div>
+  <div class="chart" id="stChart"></div>
+  <div class="legend" id="stLegend"></div>
+  <div class="hint">Pfeiltasten ← → wechseln die Runde · Esc schliesst</div>
+</div>
+
+<dialog id="dlg"><h2 id="dlgT" style="font-size:26px"></h2><p id="dlgP"></p><div id="dlgX"></div>
+  <div class="row"><button class="pri" id="dlgOk">OK</button><button id="dlgNo">Abbrechen</button></div></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='ktq-state-v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const blank=()=>({title:'',rounds:6,q:8,teams:['Team 1','Team 2','Team 3','Team 4','Team 5','Team 6'].map(n=>({id:uid(),name:n,pts:[]}))});
+let S=null, db=null, docRef=null, saveT=null, stageRound=0;
+
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.teams)return v}catch(e){}return null}
+S=load()||blank();
+
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveT);
+  if(docRef){$('status').textContent='Speichert …';saveT=setTimeout(()=>docRef.set({json:JSON.stringify(S),at:Date.now()}).then(()=>$('status').textContent='Gespeichert ✓').catch(()=>$('status').textContent='Nur lokal gespeichert'),600)}
+  else $('status').textContent='Lokal gespeichert';
+}
+
+const n=v=>{const x=parseInt(v,10);return isNaN(x)?null:x};
+const total=(t,upTo)=>t.pts.slice(0,upTo).reduce((a,b)=>a+(b||0),0);
+// last round with any entry
+const lastRound=()=>{let r=0;S.teams.forEach(t=>t.pts.forEach((p,i)=>{if(p!=null&&i<S.rounds)r=Math.max(r,i+1)}));return r};
+
+function table(){
+  const R=S.rounds;
+  let h='<thead><tr><th class="t">Team</th>';
+  for(let r=0;r<R;r++)h+=`<th><span class="dot" style="background:var(--r${r+1})"></span>R${r+1}</th>`;
+  h+='<th>Total</th><th></th></tr></thead><tbody>';
+  h+=S.teams.map(t=>`<tr data-id="${t.id}"><td class="t"><input id="nm-${t.id}" class="nm" value="${esc(t.name)}" aria-label="Teamname"></td>`+
+    Array.from({length:R},(_,r)=>{const v=t.pts[r];return `<td><input id="p-${t.id}-${r}" class="sc${v>S.q?' bad':''}" data-r="${r}" type="number" min="0" max="${S.q}" inputmode="numeric" value="${v??''}" aria-label="${esc(t.name)} Runde ${r+1}"></td>`}).join('')+
+    `<td class="sum">${total(t,R)}</td><td><button class="ghost del" aria-label="Team entfernen">✕</button></td></tr>`).join('');
+  $('tbl').innerHTML=h+'</tbody>';
+}
+
+function ranked(upTo){
+  const arr=S.teams.map(t=>({t,sum:total(t,upTo)})).sort((a,b)=>b.sum-a.sum||a.t.name.localeCompare(b.t.name));
+  let rank=0,prev=null;arr.forEach((x,i)=>{if(x.sum!==prev){rank=i+1;prev=x.sum}x.rank=rank});
+  return arr;
+}
+
+function chart(el,upTo,showZero){
+  if(!S.teams.length){el.innerHTML='<div class="empty">Noch keine Teams erfasst.</div>';return}
+  const max=Math.max(S.rounds*S.q*0.5,...S.teams.map(t=>total(t,upTo)),1);
+  const data=ranked(upTo);
+  // keep DOM rows keyed by team so widths animate
+  const old=new Map([...el.querySelectorAll('.bar')].map(b=>[b.dataset.id,b]));
+  el.querySelector('.empty')?.remove();
+  data.forEach((x,i)=>{
+    let b=old.get(x.t.id);
+    if(!b){b=document.createElement('div');b.className='bar';b.dataset.id=x.t.id;
+      b.innerHTML='<div class="rank"></div><div class="name"></div><div class="track"></div><div class="tot"></div>';
+      const tr=b.querySelector('.track');for(let r=0;r<8;r++){const s=document.createElement('div');s.className='seg';s.style.width='0%';s.style.background=`var(--r${r+1})`;tr.appendChild(s)}}
+    old.delete(x.t.id);
+    b.classList.toggle('first',x.rank===1&&x.sum>0);
+    b.querySelector('.rank').textContent=x.rank+'.';
+    b.querySelector('.name').textContent=x.t.name;
+    b.querySelector('.tot').textContent=x.sum;
+    [...b.querySelectorAll('.seg')].forEach((s,r)=>{const p=r<upTo?(x.t.pts[r]||0):0;s.style.width=(p/max*100)+'%';s.textContent=p>0?p:'';s.title=`Runde ${r+1}: ${p}`});
+    el.appendChild(b); // re-append in sorted order
+  });
+  old.forEach(b=>b.remove());
+}
+
+function legend(el,upTo){el.innerHTML=Array.from({length:upTo},(_,r)=>`<span><span class="dot" style="background:var(--r${r+1})"></span>Runde ${r+1}</span>`).join('')}
+
+function preview(){
+  const lr=lastRound();
+  $('lvTitle').textContent=lr?`Rangliste nach Runde ${lr}`:'Rangliste';
+  chart($('preview'),lr||S.rounds,true);legend($('legend'),lr||S.rounds);
+  $('meta').textContent=(S.title?S.title+' · ':'')+`${S.teams.length} Teams · ${S.rounds} Runden à ${S.q} Fragen`;
+}
+
+function renderAll(){table();preview();$('cfgTitle').value=S.title;$('cfgRounds').value=S.rounds;$('cfgQ').value=S.q;if($('stage').classList.contains('on'))stage()}
+
+function stage(){
+  const r=stageRound;
+  $('stKick').textContent=(S.title||'Kult-Turm Quiz');
+  $('stTitle').textContent=r>=S.rounds?'Schlussstand':`Zwischenstand nach Runde ${r}`;
+  chart($('stChart'),r,false);legend($('stLegend'),r);
+  $('prev').disabled=r<=1;$('next').disabled=r>=S.rounds;
+}
+function openStage(){stageRound=Math.max(1,lastRound());$('stage').classList.add('on');$('stChart').innerHTML='';
+  // start from zero width so the bars grow in
+  S.teams.length&&chart($('stChart'),0,false);requestAnimationFrame(()=>requestAnimationFrame(stage));$('close').focus()}
+function closeStage(){$('stage').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+
+function ask(title,text,extra){return new Promise(res=>{const d=$('dlg');$('dlgT').textContent=title;$('dlgP').textContent=text;$('dlgX').innerHTML=extra||'';
+  $('dlgOk').onclick=()=>{const v=d.querySelector('textarea')?.value;d.close();res(v??true)};$('dlgNo').onclick=()=>{d.close();res(false)};d.showModal()})}
+
+// events
+$('tbl').addEventListener('input',e=>{
+  const tr=e.target.closest('tr');if(!tr)return;const t=S.teams.find(x=>x.id===tr.dataset.id);
+  if(e.target.classList.contains('nm')){t.name=e.target.value;preview();persist();return}
+  if(e.target.classList.contains('sc')){
+    let v=n(e.target.value);if(v!=null&&v<0)v=0;
+    t.pts[+e.target.dataset.r]=v;e.target.classList.toggle('bad',v>S.q);
+    tr.querySelector('.sum').textContent=total(t,S.rounds);preview();persist();
+  }
+});
+$('tbl').addEventListener('keydown',e=>{ // Enter jumps down the column
+  if(e.key!=='Enter'||!e.target.classList.contains('sc'))return;e.preventDefault();
+  const tr=e.target.closest('tr'),r=e.target.dataset.r,nx=tr.nextElementSibling;
+  (nx?nx.querySelector(`[data-r="${r}"]`):$('tbl').querySelector(`tbody tr [data-r="${+r+1}"]`))?.focus();
+});
+$('tbl').addEventListener('click',async e=>{
+  if(!e.target.classList.contains('del'))return;const id=e.target.closest('tr').dataset.id,t=S.teams.find(x=>x.id===id);
+  if(await ask('Team entfernen?',`«${t.name}» und alle Punkte werden gelöscht.`)){S.teams=S.teams.filter(x=>x.id!==id);renderAll();persist()}
+});
+$('addTeam').onclick=()=>{const t={id:uid(),name:'Team '+(S.teams.length+1),pts:[]};S.teams.push(t);renderAll();persist();const i=$('nm-'+t.id);i.focus();i.select()};
+$('clearPts').onclick=async()=>{if(await ask('Alle Punkte löschen?','Teams bleiben bestehen, alle eingetragenen Punkte werden entfernt.')){S.teams.forEach(t=>t.pts=[]);renderAll();persist()}};
+$('newNight').onclick=async()=>{if(await ask('Neuer Abend starten?','Die Teams bleiben, Punkte und Titel werden zurückgesetzt. Tipp: Vorher über «Sichern / Laden» eine Kopie nehmen.')){S.teams.forEach(t=>t.pts=[]);S.title='';renderAll();persist()}};
+$('backup').onclick=async()=>{
+  const v=await ask('Sichern / Laden','Diesen Text kopieren, um den Stand zu sichern. Zum Laden einen gesicherten Text einfügen und OK drücken.',`<textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="row"><button id="cp">Kopieren</button>${window.claude?'':'<button id="dl">Als Datei speichern</button><label class="fbtn"><input type="file" id="ul" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"><span>Datei öffnen</span></label>'}</div>`);
+  if(typeof v==='string'){try{const x=JSON.parse(v);if(x&&Array.isArray(x.teams)&&JSON.stringify(x)!==JSON.stringify(S)){S=x;renderAll();persist()}}catch(e){ask('Konnte nicht laden','Der Text ist kein gültiger Spielstand.')}}
+};
+$('dlg').addEventListener('click',e=>{
+  if(e.target.id==='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('bk').value],{type:'application/json'}));
+    a.download='kult-turm-quiz-'+(S.title||new Date().toLocaleDateString('de-CH')).replace(/[^\w.-]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return}
+if(e.target.id==='cp')navigator.clipboard.writeText($('bk').value).then(()=>e.target.textContent='Kopiert ✓').catch(()=>{$('bk').select();e.target.textContent='Markiert – Ctrl+C'})});
+$('dlg').addEventListener('change',e=>{if(e.target.id!=='ul'||!e.target.files[0])return;e.target.files[0].text().then(t=>{$('bk').value=t;$('dlgP').textContent='Datei geladen – mit OK übernehmen.'})});
+$('cfgTitle').oninput=e=>{S.title=e.target.value;preview();persist()};
+$('cfgRounds').onchange=e=>{const v=Math.min(8,Math.max(1,n(e.target.value)||6));S.rounds=v;renderAll();persist()};
+$('cfgQ').onchange=e=>{const v=Math.min(30,Math.max(1,n(e.target.value)||8));S.q=v;renderAll();persist()};
+$('show').onclick=openStage;$('close').onclick=closeStage;
+$('prev').onclick=()=>{if(stageRound>1){stageRound--;stage()}};
+$('next').onclick=()=>{if(stageRound<S.rounds){stageRound++;stage()}};
+$('full').onclick=()=>{const el=$('stage');(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.())?.catch?.(()=>{})};
+addEventListener('keydown',e=>{if(!$('stage').classList.contains('on')||$('dlg').open)return;
+  if(e.key==='Escape')closeStage();if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+
+renderAll();
+
+// shared storage, so the scores survive reloads and work on any device
+(async()=>{
+  const c=window.claude;if(!c?.use)return;
+  db=await c.use('db');if(!db)return;
+  const ref=db.doc('quiz/state');
+  const tm=setTimeout(()=>$('status').textContent='Nur lokal gespeichert',10000);
+  ref.onSnapshot(s=>{
+    clearTimeout(tm);
+    if(s.metadata?.fromCache&&!s.exists)return;
+    docRef=ref;
+    if(s.exists){const d=s.data();let x;try{x=JSON.parse(d.json)}catch(e){}
+      if(x&&x.teams&&JSON.stringify(x)!==JSON.stringify(S)){
+        const a=document.activeElement;if(a&&a.tagName==='INPUT'&&$('tbl').contains(a)&&saveT)return; // don't clobber typing
+        S=x;try{localStorage.setItem(KEY,d.json)}catch(e){}renderAll()}
+      $('status').textContent='Gespeichert ✓';
+    }else $('status').textContent='Bereit';
+  },()=>{clearTimeout(tm);$('status').textContent='Nur lokal gespeichert'});
+})();
+}
+</script>
+</body>
+</html>
