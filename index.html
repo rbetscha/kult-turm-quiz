@@ -74,10 +74,17 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
 #stage .legend{font-size:clamp(13px,1.4vw,18px)}
 #stage .hint{margin-top:auto;padding-top:18px;font-size:13px;color:#6f6675}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:22px;max-width:420px}
-.fbtn span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;color:var(--ink);font-size:16px}
+.fbtn{display:inline-block;position:relative;color:inherit;font-size:16px}
+.fbtn input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.fbtn span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.fbtn.dark span{background:#2a222e;border-color:#3d3342;color:#fff}
 .fbtn:focus-within span{outline:3px solid var(--acc);outline-offset:2px}
+.arch{display:grid;gap:0}
+.ai{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.ai b{display:block}.ai small{color:var(--mute);font-size:14px}
+.ai .acts button{min-height:40px;padding:0 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--stage);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:20;box-shadow:0 6px 24px #0005}
 dialog::backdrop{background:#0009}
-textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px}
 @media(max-width:600px){.bar{grid-template-columns:1.6em minmax(0,1fr) 2.4em;row-gap:4px}.bar .name{grid-column:2/4}.bar .track{grid-column:1/3}.bar .rank{grid-row:1}}
 @media(prefers-reduced-motion:reduce){.seg{transition:none}}
 </style>
@@ -85,7 +92,11 @@ textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace;border
 <body>
 <header><div class="in">
   <div><h1>Kult-Turm <span>Quiz</span></h1><p id="meta">Punkte erfassen und Zwischenstand zeigen</p></div>
-  <div class="acts"><button class="pri" id="show">Zwischenstand zeigen</button></div>
+  <div class="acts">
+    <button id="save">Abend speichern</button>
+    <label class="fbtn dark"><input type="file" id="openFile" accept=".json,application/json"><span>Abend laden</span></label>
+    <button class="pri" id="show">Zwischenstand zeigen</button>
+  </div>
 </div></header>
 
 <main>
@@ -115,9 +126,14 @@ textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace;border
       <label>Fragen pro Runde<input id="cfgQ" type="number" min="1" max="30" inputmode="numeric"></label>
     </div>
     <div class="row">
-      <button id="newNight">Neuer Abend (Teams behalten)</button>
-      <button id="backup" class="ghost">Sichern / Laden</button>
+      <button id="newNight">Abend abschliessen &amp; neuen starten</button>
     </div>
+  </section>
+
+  <section>
+    <h2>Archiv</h2>
+    <p class="sub">Frühere Abende auf diesem Gerät. «Abend speichern» und «Abend abschliessen» legen den Abend hier ab.</p>
+    <div id="arch"></div>
   </section>
 </main>
 
@@ -250,16 +266,52 @@ $('tbl').addEventListener('click',async e=>{
 });
 $('addTeam').onclick=()=>{const t={id:uid(),name:'Team '+(S.teams.length+1),pts:[]};S.teams.push(t);renderAll();persist();const i=$('nm-'+t.id);i.focus();i.select()};
 $('clearPts').onclick=async()=>{if(await ask('Alle Punkte löschen?','Teams bleiben bestehen, alle eingetragenen Punkte werden entfernt.')){S.teams.forEach(t=>t.pts=[]);renderAll();persist()}};
-$('newNight').onclick=async()=>{if(await ask('Neuer Abend starten?','Die Teams bleiben, Punkte und Titel werden zurückgesetzt. Tipp: Vorher über «Sichern / Laden» eine Kopie nehmen.')){S.teams.forEach(t=>t.pts=[]);S.title='';renderAll();persist()}};
-$('backup').onclick=async()=>{
-  const v=await ask('Sichern / Laden','Diesen Text kopieren, um den Stand zu sichern. Zum Laden einen gesicherten Text einfügen und OK drücken.',`<textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="row"><button id="cp">Kopieren</button>${window.claude?'':'<button id="dl">Als Datei speichern</button><label class="fbtn"><input type="file" id="ul" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"><span>Datei öffnen</span></label>'}</div>`);
-  if(typeof v==='string'){try{const x=JSON.parse(v);if(x&&Array.isArray(x.teams)&&JSON.stringify(x)!==JSON.stringify(S)){S=x;renderAll();persist()}}catch(e){ask('Konnte nicht laden','Der Text ist kein gültiger Spielstand.')}}
-};
-$('dlg').addEventListener('click',e=>{
-  if(e.target.id==='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('bk').value],{type:'application/json'}));
-    a.download='kult-turm-quiz-'+(S.title||new Date().toLocaleDateString('de-CH')).replace(/[^\w.-]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return}
-if(e.target.id==='cp')navigator.clipboard.writeText($('bk').value).then(()=>e.target.textContent='Kopiert ✓').catch(()=>{$('bk').select();e.target.textContent='Markiert – Ctrl+C'})});
-$('dlg').addEventListener('change',e=>{if(e.target.id!=='ul'||!e.target.files[0])return;e.target.files[0].text().then(t=>{$('bk').value=t;$('dlgP').textContent='Datei geladen – mit OK übernehmen.'})});
+// ---- Abend speichern / laden / Archiv ----
+const AKEY='ktq-archive-v1';
+if(!S.nid)S.nid=uid();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const hasPts=s=>s.teams.some(t=>t.pts.some(p=>p!=null));
+const loadArch=()=>{try{const a=JSON.parse(localStorage.getItem(AKEY));if(Array.isArray(a))return a}catch(e){}return[]};
+const saveArch=a=>{try{localStorage.setItem(AKEY,JSON.stringify(a))}catch(e){}};
+const dstr=ms=>new Date(ms).toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
+function archiveCur(){
+  if(!hasPts(S))return false;
+  const a=loadArch().filter(x=>x.nid!==S.nid);
+  a.push({nid:S.nid,saved:Date.now(),state:clone(S)});saveArch(a);renderArch();return true;
+}
+function download(s){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,1)],{type:'application/json'}));
+  const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  a.download='kult-turm-quiz_'+(s.title?s.title.replace(/[^\wäöüÄÖÜ.-]+/g,'-'):day)+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function useState(x){S=clone(x);if(!S.nid)S.nid=uid();renderAll();persist()}
+function renderArch(){
+  const a=loadArch().sort((x,y)=>y.saved-x.saved);
+  if(!a.length){$('arch').innerHTML='<div class="empty">Noch keine Abende im Archiv.</div>';return}
+  $('arch').innerHTML='<div class="arch">'+a.map(x=>{
+    const s=x.state,R=s.rounds,best=s.teams.map(t=>({n:t.name,p:total(t,R)})).sort((p,q)=>q.p-p.p),w=best.filter(b=>b.p===best[0]?.p);
+    return `<div class="ai" data-nid="${esc(x.nid)}"><div><b>${esc(s.title||dstr(x.saved))}</b><small>${w.length?'Vorne: '+esc(w.map(b=>b.n).join(' & '))+' ('+best[0].p+' Pkt.) · ':''}${s.teams.length} Teams · gespeichert ${esc(dstr(x.saved))}${x.nid===S.nid?' · <strong>aktuell geöffnet</strong>':''}</small></div>
+      <div class="acts"><button data-a="open">Öffnen</button><button data-a="file">Datei</button><button class="ghost" data-a="del" aria-label="Löschen">✕</button></div></div>`}).join('')+'</div>';
+}
+$('arch').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const nid=b.closest('.ai').dataset.nid,x=loadArch().find(y=>y.nid===nid);if(!x)return;
+  const name=x.state.title||dstr(x.saved);
+  if(b.dataset.a==='file')download(x.state);
+  if(b.dataset.a==='open'&&x.nid!==S.nid&&await ask('Abend öffnen?',`«${name}» wird geöffnet. Der aktuelle Abend wird vorher im Archiv abgelegt.`)){archiveCur();useState(x.state);renderArch();scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.a==='del'&&await ask('Aus dem Archiv löschen?',`«${name}» wird auf diesem Gerät gelöscht.`)){saveArch(loadArch().filter(y=>y.nid!==nid));renderArch()}
+});
+$('save').onclick=()=>{archiveCur();download(S);toast('Datei heruntergeladen und im Archiv abgelegt')};
+$('openFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let x;try{x=JSON.parse(await f.text())}catch(err){}
+  if(!x||!Array.isArray(x.teams)){ask('Konnte nicht laden',`«${f.name}» ist keine gespeicherte Quiz-Datei.`);return}
+  if(hasPts(S)&&x.nid!==S.nid&&!await ask('Abend laden?','Der aktuelle Abend wird vorher im Archiv abgelegt.'))return;
+  archiveCur();useState(x);archiveCur();toast('Abend geladen');
+});
+$('newNight').onclick=async()=>{if(await ask('Abend abschliessen?','Der aktuelle Abend wird im Archiv abgelegt. Danach startet ein neuer Abend mit denselben Teams und leeren Punkten.')){archiveCur();S.teams.forEach(t=>t.pts=[]);S.title='';S.nid=uid();renderAll();persist();renderArch();toast('Neuer Abend gestartet')}};
+renderArch();
 $('cfgTitle').oninput=e=>{S.title=e.target.value;preview();persist()};
 $('cfgRounds').onchange=e=>{const v=Math.min(8,Math.max(1,n(e.target.value)||6));S.rounds=v;renderAll();persist()};
 $('cfgQ').onchange=e=>{const v=Math.min(30,Math.max(1,n(e.target.value)||8));S.q=v;renderAll();persist()};
