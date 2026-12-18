@@ -37,6 +37,12 @@ nav a{color:#b9b0bf;text-decoration:none;font-weight:600;padding:12px 16px;borde
 nav a[aria-current]{background:var(--bg);color:var(--ink)}
 main{padding:24px 16px 60px}
 .tab{display:none;gap:24px}.tab.on{display:grid}
+.doc{max-width:860px;line-height:1.6}
+.doc h2{margin:28px 0 8px;font-size:24px}.doc h2:first-child{margin-top:0}
+.doc p,.doc ul,.doc ol{margin:0 0 12px}.doc li{margin:4px 0}.doc ul ul,.doc ol ul{margin:4px 0}
+.doc table{border-collapse:collapse;width:100%;margin:0 0 12px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+.doc code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:.92em}
+.doc .lead{font-size:18px}
 section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
 section h2{font-size:28px;margin-bottom:4px}
 .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
@@ -252,6 +258,7 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
     <a href="#fragen">Fragen</a>
     <a href="#show">Show</a>
     <a href="#setup">Einstellungen &amp; Archiv</a>
+    <a href="#hilfe">Anleitung</a>
   </nav>
 </div></header>
 
@@ -323,6 +330,11 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- ANLEITUNG -->
+  <div class="tab" data-tab="hilfe">
+    <section class="doc" id="helpDoc"><p class="sub">Anleitung wird geladen …</p></section>
   </div>
 
   <!-- SETUP -->
@@ -757,10 +769,11 @@ function renderMeta(){$('meta').textContent=(S.title?S.title+' · ':'')+`${S.tea
 function renderAll(){notesFor=null;audFor=null;renderMeta();renderTable();renderSettings();renderQ();renderTb();renderNotes();paintAll();renderArch()}
 
 /* ----- tabs ----- */
-function route(){let h=location.hash.slice(1);if(!['teams','fragen','show','setup'].includes(h))h='teams';tab=h;
+function route(){let h=location.hash.slice(1);if(!['teams','fragen','show','setup','hilfe'].includes(h))h='teams';tab=h;
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===h));
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
-  if(h==='show'){renderNotes();paintAll()}}
+  if(h==='show'){renderNotes();paintAll()}
+  if(h==='hilfe')loadHelp()}
 addEventListener('hashchange',route);
 
 /* ----- files, archive ----- */
@@ -906,6 +919,33 @@ async function importDocx(file){
   S=norm(S);qr=0;renderAll();changed();toast(`${R} Runden aus «${file.name}» übernommen`);
 }
 
+/* ----- Anleitung: README.md aus dem Repository anzeigen ----- */
+var helpDone=false;
+function mdInline(t){return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+function md(src){
+  const L=src.replace(/\r/g,'').split('\n'),out=[];let i=0,lead=true;
+  while(i<L.length){const l=L[i];
+    if(!l.trim()){i++;continue}
+    if(/^# /.test(l)){i++;continue}
+    let m;
+    if(m=l.match(/^(#{2,4}) (.*)/)){out.push(`<h${m[1].length}>${mdInline(m[2])}</h${m[1].length}>`);i++;lead=false;continue}
+    if(/^\|/.test(l)){const rows=[];while(i<L.length&&/^\|/.test(L[i]))rows.push(L[i++]);
+      const cells=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+      out.push('<table><thead><tr>'+cells(rows[0]).map(c=>`<th>${mdInline(c)}</th>`).join('')+'</tr></thead><tbody>'+
+        rows.slice(2).map(r=>'<tr>'+cells(r).map(c=>`<td>${mdInline(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table>');continue}
+    if(/^(\s*)([-*]|\d+\.) /.test(l)){
+      const list=(ind)=>{const ol=/^\s*\d+\./.test(L[i]);let h=ol?'<ol>':'<ul>';
+        while(i<L.length){const mm=L[i].match(/^(\s*)([-*]|\d+\.) (.*)/);if(!mm||mm[1].length<ind)break;
+          if(mm[1].length>ind){h=h.replace(/<\/li>$/,'')+list(mm[1].length)+'</li>';continue}
+          h+=`<li>${mdInline(mm[3])}</li>`;i++}
+        return h+(ol?'</ol>':'</ul>')};
+      out.push(list(l.match(/^\s*/)[0].length));continue}
+    const para=[];while(i<L.length&&L[i].trim()&&!/^(#|\||\s*([-*]|\d+\.) )/.test(L[i]))para.push(L[i++]);
+    out.push(`<p${lead?' class="lead"':''}>${mdInline(para.join(' '))}</p>`);lead=false}
+  return out.join('\n')}
+async function loadHelp(){if(helpDone)return;
+  try{const r=await fetch('README.md',{cache:'no-cache'});if(!r.ok)throw 0;$('helpDoc').innerHTML='<h2>Anleitung</h2>'+md(await r.text());helpDone=true}
+  catch(e){$('helpDoc').innerHTML='<h2>Anleitung</h2><p>Die Anleitung kann gerade nicht geladen werden (keine Internetverbindung oder App als Datei geöffnet). Du findest sie hier: <a href="https://github.com/rbetscha/kult-turm-quiz#readme" target="_blank" rel="noopener">github.com/rbetscha/kult-turm-quiz</a></p>'}}
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
 function ask(title,text,info){return new Promise(res=>{const d=$('dlg');$('dlgT').textContent=title;$('dlgP').textContent=text;$('dlgNo').hidden=!!info;
   $('dlgOk').onclick=()=>{d.close();res(true)};$('dlgNo').onclick=()=>{d.close();res(false)};d.onclose=()=>res(false);d.showModal()})}

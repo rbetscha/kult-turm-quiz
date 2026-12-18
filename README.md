@@ -4,7 +4,7 @@ Software für den Quizabend im Kult-Turm. Damit erfasst du Teams, Fragen und Pun
 
 **App öffnen:** https://rbetscha.github.io/kult-turm-quiz/
 
-## Die vier Bereiche
+## Die fünf Bereiche
 
 | Bereich | Wofür |
 |---|---|
@@ -12,6 +12,7 @@ Software für den Quizabend im Kult-Turm. Damit erfasst du Teams, Fragen und Pun
 | **Fragen** | Fragen und Antworten pro Runde. Optional mit Bild, Audio, Auswahlantworten (A–D) und Notiz für dich, dazu die Stechfrage(n). Import aus Word |
 | **Show** | Steuerung des Beamers: aktuelle und nächste Folie, Antwort für dich, Punkteingabe, Audio-Player, Pause |
 | **Einstellungen & Archiv** | Titel, Runden, Fragen pro Runde, Begrüssungstext, Module ein/aus, frühere Abende |
+| **Anleitung** | Diese Anleitung, direkt in der App |
 
 ## Fragen-Modul ein- oder ausschalten
 
