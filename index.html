@@ -866,7 +866,8 @@ $('newNight').onclick=async()=>{if(await ask('Abend abschliessen?','Der aktuelle
 
 /* ----- online storage (Supabase): shared question library for all hosts -----
    talks to Supabase's REST, Auth and Storage endpoints directly with fetch; no library needed */
-const SB_DEFAULT={url:'',key:''};   // can be preset here so hosts only need the login
+/* Kult-Turm project; the publishable key is public by design, access needs the host login (RLS) */
+const SB_DEFAULT={url:'https://lmlqzxpupohzweouhjnn.supabase.co',key:'sb_publishable_ZAZ_DadRjPi_w6OZ6_vD9Q_C6L1UXB3'};
 const SBK='ktq-sb',SBS='ktq-sb-session',BUCKET='quiz-media';
 const sbCfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem(SBK))||{}}catch(e){}return{url:(c.url||SB_DEFAULT.url||'').trim().replace(/\/+$/,''),key:(c.key||SB_DEFAULT.key||'').trim()}};
 const sbSess=()=>{try{return JSON.parse(localStorage.getItem(SBS))}catch(e){return null}};

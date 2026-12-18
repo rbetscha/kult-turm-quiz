@@ -73,7 +73,7 @@ Fragensets lassen sich zusätzlich online speichern. So haben alle Hosts eine ge
 5. Unter **«Project Settings» → «API Keys»** (bzw. «Data API») die **Projekt-URL** und den **öffentlichen Schlüssel** (anon / publishable) kopieren.
 6. In der App unter **«Einstellungen» → «Online-Speicher»** beide Werte eintragen und **«Anmelden»**.
 
-Der öffentliche Schlüssel darf in der App stehen. Geschützt sind die Daten durch das Login: Ohne Anmeldung kann niemand Fragen lesen, ändern oder löschen. Damit die anderen Hosts URL und Schlüssel nicht selbst eintragen müssen, können die beiden Werte auch fest in der App hinterlegt werden (`SB_DEFAULT` in `index.html`). Dann brauchen sie nur noch das Login.
+Der öffentliche Schlüssel darf in der App stehen. Geschützt sind die Daten durch das Login: Ohne Anmeldung kann niemand Fragen lesen, ändern oder löschen. Für das Kult-Turm-Projekt (Region Zürich) sind URL und Schlüssel bereits fest in der App hinterlegt (`SB_DEFAULT` in `index.html`). Die Hosts brauchen nur noch das Login.
 
 Hinweis: Kostenlose Supabase-Projekte werden nach einer Woche ohne Nutzung pausiert. Im Supabase-Dashboard lässt sich das Projekt mit einem Klick wieder starten. Die gespeicherten Fragen bleiben erhalten.
 
