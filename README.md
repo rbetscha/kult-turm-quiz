@@ -21,7 +21,9 @@ Unter **Einstellungen** gibt es zwei Schalter:
 
 ## Ablauf der Show
 
-Begrüssung → **pro Runde:** Rundenstart → Fragen 1–8 → «Antworten abgeben» → Auflösung 1–8 → Zwischenstand → (**Stechfrage**, nur bei Gleichstand) → **Finale:** Rangliste ab Platz 4 → Bronze → Silber → Gold mit Konfetti.
+Begrüssung → **pro Runde:** Rundenstart → Fragen 1–8 → **Übersicht** aller Fragen der Runde → Auflösung 1–8 → Zwischenstand → (**Stechfrage**, nur bei Gleichstand) → **Finale:** Rangliste ab Platz 4 → Bronze → Silber → Gold mit Konfetti.
+
+Die **Übersicht** zeigt am Ende jeder Runde alle Fragen als Kacheln: Text, Bild oder Musikstück. Die Teams können so ihre Antworten nochmals prüfen, bevor sie die Blätter abgeben. In Musikrunden kannst du auf dem Laptop jedes Stück mit ▶ 1, ▶ 2 … nochmals abspielen. Ist «Fragen am Beamer zeigen» ausgeschaltet, steht dort stattdessen «Ende Runde – Antwortblätter abgeben».
 
 ## Bilder- und Musikrunden
 

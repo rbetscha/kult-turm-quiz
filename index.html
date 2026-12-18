@@ -138,6 +138,18 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 .sv .ans{margin-top:3cqh;background:var(--c);color:#141016;border-radius:1.6cqh;padding:2.2cqh 3cqh;font-size:6cqh;font-weight:800;display:flex;gap:3cqh;align-items:baseline}
 .sv .ans span{font-size:2.6cqh;opacity:.8}
 .sv .col{justify-content:center;align-items:flex-start}
+/* round overview */
+.sv .ov{flex:1;display:grid;gap:1.6cqh;padding-top:3cqh;min-height:0;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.sv .tile{position:relative;background:#2a222e;border-radius:1.4cqh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:2cqh;min-height:0}
+.sv .tile .no{position:absolute;top:1cqh;left:1cqh;z-index:2;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:3.4cqh;line-height:1.2;background:var(--c);color:#141016;border-radius:.8cqh;padding:0 1.2cqh}
+.sv .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0e0b10}
+.sv .tile p{margin:0;font-weight:700;font-size:var(--fs);line-height:1.2;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;padding-top:3.5cqh}
+.sv .tile.img p{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:4cqh 1.6cqh 1.4cqh;background:linear-gradient(transparent,#000d);-webkit-line-clamp:2}
+.sv .tile.mus{align-items:center;gap:1.5cqh}
+.sv .tile .eq{height:9cqh;gap:.7cqh}.sv .tile .eq i{width:1.5cqh}
+.sv .tile.mus span{font-weight:800;font-size:2.6cqh;color:var(--c)}
+.sv .tile.mus p{padding-top:0;text-align:center;-webkit-line-clamp:2}
+.sv .anim .tile{animation:fade .45s both}
 /* music visual */
 .sv .mus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqh}
 .sv .eq{display:flex;gap:1.4cqh;align-items:flex-end;height:30cqh}
@@ -393,7 +405,7 @@ function slides(){
     const g=`Runde ${r+1}`;
     L.push({k:'r',r,id:'r'+r,g,label:`${g}: Start`});
     if(qm)for(let i=0;i<Q;i++)L.push({k:'q',r,i,id:`q${r}-${i}`,g,label:`Frage ${i+1}`});
-    L.push({k:'c',r,id:'c'+r,g,label:'Antworten abgeben'});
+    L.push({k:'c',r,id:'c'+r,g,label:qm?'Übersicht':'Antworten abgeben'});
     if(qm&&S.mod.answers)for(let i=0;i<Q;i++)L.push({k:'a',r,i,id:`a${r}-${i}`,g,label:`Auflösung ${i+1}`});
     if(r<R-1)L.push({k:'s',r,id:'s'+r,g,label:'Zwischenstand'});
   }
@@ -435,7 +447,14 @@ function svHTML(sl){
     else if(d.img)body=`<div class="qb"><p class="qbig">Bild ${sl.i+1}</p></div>`;
     else body=`<div class="qb"><div>${text||`<p class="qbig">Frage ${sl.i+1}</p>`}${choices}</div></div>`;
     return `<div class="in" style="--c:var(--r${sl.r+1})">${head(sl.r,`${A?'Auflösung · ':''}Frage ${sl.i+1} / ${S.q}`)}${body}${A?`<div class="ans"><span>Antwort</span>${esc(d.a||'–')}</div>`:''}</div>`}
-  case 'c':return `<div class="in col" style="--c:var(--r${sl.r+1})">${head(sl.r,'')}<div class="qb"><div><p class="qbig">Ende Runde ${sl.r+1}</p><p class="lead">Bitte Antwortblätter abgeben.</p></div></div></div>`;
+  case 'c':{
+    if(!S.mod.questions)return `<div class="in col" style="--c:var(--r${sl.r+1})">${head(sl.r,'')}<div class="qb"><div><p class="qbig">Ende Runde ${sl.r+1}</p><p class="lead">Bitte Antwortblätter abgeben.</p></div></div></div>`;
+    const Q=S.q,cols=Q<=3?Q:Q<=8?4:Q<=10?5:6,rows=Math.ceil(Q/cols),fs=rows<=1?3.6:rows===2?2.9:rows===3?2.2:1.8;
+    const tiles=Array.from({length:Q},(_,i)=>{const d=qd(sl.r,i),iu=murl(d.img),t=d.t?`<p>${esc(d.t)}</p>`:'',no=`<b class="no">${i+1}</b>`,st=`style="animation-delay:${i*.06}s"`;
+      if(iu)return `<div class="tile img" ${st}>${no}<img src="${esc(iu)}" alt="">${t}</div>`;
+      if(d.aud)return `<div class="tile mus" ${st}>${no}${eq(V.play===`q${sl.r}-${i}`)}${t||`<span>Musikstück ${i+1}</span>`}</div>`;
+      return `<div class="tile" ${st}>${no}${t||`<p style="color:#a79fae">Frage ${i+1}</p>`}</div>`}).join('');
+    return `<div class="in" style="--c:var(--r${sl.r+1})">${head(sl.r,'Übersicht · danach Antwortblätter abgeben')}<div class="ov" style="--cols:${cols};--fs:${fs}cqh">${tiles}</div></div>`}
   case 's':return `<div class="in stand">${kick}<h1>Zwischenstand nach Runde ${sl.r+1}</h1>${chart(sl.r+1)}</div>`;
   case 't':{
     const tt=tied(),names=`<div class="vs">${tt.map(x=>`<span>${esc(x.t.name)} · ${x.sum}</span>`).join('')}</div>`,iu=murl(S.tb.img);
@@ -539,6 +558,7 @@ function renderJump(L=slides()){
 function setupAudio(sl){
   const d=(sl.k==='q'||sl.k==='a')?qd(sl.r,sl.i):{},qid=sl.k==='a'?'q'+sl.id.slice(1):sl.id;
   if(audFor===qid&&d.aud)return;
+  if(sl.k==='c'&&audFor&&audFor.startsWith(`q${sl.r}-`))return;
   player.pause();V.play=null;audFor=d.aud?qid:null;$('audioBox').hidden=!d.aud;
   if(d.aud)media(d.aud).then(u=>{if(audFor===qid&&u){player.src=u}});else player.removeAttribute('src');
 }
@@ -548,6 +568,8 @@ function renderNotes(){
   let h='';
   if(sl.k==='q'||sl.k==='a'){const d=qd(sl.r,sl.i);
     h+=`<div class="notes"><div><b>Antwort</b><div class="ans">${esc(d.a||'–')}</div></div>${d.c?`<div><b>Auswahl</b>${esc(d.c).replace(/\n/g,' · ')}</div>`:''}${d.info?`<div><b>Notiz</b>${esc(d.info)}</div>`:''}${!d.t&&!d.img&&!d.aud&&S.mod.questions?'<div><b>Hinweis</b>Keine Frage erfasst – vorlesen.</div>':''}</div>`}
+  if(sl.k==='c'&&S.mod.questions){const au=Array.from({length:S.q},(_,i)=>qd(sl.r,i).aud?i:-1).filter(i=>i>=0);
+    if(au.length)h+=`<div class="notes"><b>Musik nochmals abspielen</b><div class="row" style="margin:0">${au.map(i=>`<button data-play="${i}">▶ ${i+1}</button>`).join('')}</div></div>`}
   if(sl.k==='w')h+=`<div class="notes"><div><b>Tipp</b>Begrüssung, Regeln erklären, Antwortblätter verteilen. Mit «Weiter» startet Runde 1.</div></div>`;
   if(sl.r!=null){
     h+=`<div class="notes"><b>Punkte Runde ${sl.r+1} (max. ${S.q})</b><div class="pts">${S.teams.map(t=>`<span>${esc(t.name)}</span><input class="sc${(t.pts[sl.r]??0)>S.q?' bad':''}" id="sp-${t.id}" data-t="${t.id}" data-r="${sl.r}" type="number" min="0" max="${S.q}" inputmode="numeric" value="${t.pts[sl.r]??''}" aria-label="${esc(t.name)} Runde ${sl.r+1}"><em id="ss-${t.id}">${total(t,sl.r+1)}</em>`).join('')}</div></div>`}
@@ -563,6 +585,11 @@ $('notes').addEventListener('input',e=>{
   if(!i.dataset.t)return;const t=S.teams.find(x=>x.id===i.dataset.t);if(!t)return;
   let v=n(i.value);if(v!=null&&v<0)v=0;t.pts[+i.dataset.r]=v;i.classList.toggle('bad',v>S.q);
   $('ss-'+t.id).textContent=total(t,+i.dataset.r+1);renderTable();renderMeta();changed();
+});
+$('notes').addEventListener('click',e=>{
+  const b=e.target.closest('[data-play]');if(!b)return;const L=slides(),sl=L[curIdx(L)],i=+b.dataset.play,d=qd(sl.r,i);if(!d.aud)return;
+  const qid=`q${sl.r}-${i}`;player.pause();audFor=qid;$('audioBox').hidden=false;
+  media(d.aud).then(u=>{if(audFor===qid&&u){player.src=u;player.play().catch(()=>{})}});
 });
 $('notes').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.dataset.t||e.target.dataset.tbv)){e.preventDefault();const all=[...$('notes').querySelectorAll('input')],j=all.indexOf(e.target);all[j+1]?.focus()}});
 
