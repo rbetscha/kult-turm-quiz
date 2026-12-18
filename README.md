@@ -16,7 +16,7 @@ Software für den Quizabend im Kult-Turm. Damit erfasst du Teams, Fragen und Pun
 ## Fragen-Modul ein- oder ausschalten
 
 Unter **Einstellungen** gibt es zwei Schalter:
-- **«Fragen am Beamer zeigen»:** Aus heisst, du liest die Fragen vor. Die Show zeigt dann nur den Rundenstart, «Antworten abgeben», den Zwischenstand und das Finale. Der Bereich «Fragen» verschwindet.
+- **«Fragen am Beamer zeigen»:** Aus heisst, du liest die Fragen vor. Die Show zeigt dann nur den Rundenstart, «Antworten abgeben», den Zwischenstand und das Finale. Im Bereich «Fragen» bleibt dann nur die Stechfrage.
 - **«Auflösung nach jeder Runde zeigen»:** Nach der Abgabe gehst du die Fragen mit den richtigen Antworten nochmals durch. Bei Auswahlantworten wird die richtige farbig markiert.
 
 ## Ablauf der Show
