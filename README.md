@@ -10,7 +10,7 @@ Software für den Quizabend im Kult-Turm. Damit erfasst du Teams, Fragen und Pun
 |---|---|
 | **Teams & Punkte** | Teamnamen und Punkte pro Runde, mit Vorschau der Rangliste |
 | **Fragen** | Fragen und Antworten pro Runde. Optional mit Bild, Audio, Auswahlantworten (A–D) und Notiz für dich, dazu die Stechfrage(n). Import aus Word |
-| **Show** | Steuerung des Beamers: aktuelle und nächste Folie, Antwort für dich, Punkteingabe, Audio-Player, Pause |
+| **Show** | Steuerung des Beamers: aktuelle und nächste Folie, Antwort für dich, Punkteingabe, Audio-Player |
 | **Einstellungen & Archiv** | Titel, Runden, Fragen pro Runde, Begrüssungstext, Module ein/aus, frühere Abende |
 | **Anleitung** | Diese Anleitung, direkt in der App |
 
@@ -68,7 +68,7 @@ Hat eine Runde keine «Frage:»-Zeilen (z. B. eine Verkostung), werden die Zeile
 5. Bildschirm einrichten:
    - **Erweitert** (empfohlen): Klicke auf **«Beamer öffnen»**, zieh das neue Fenster auf den Beamer und doppelklicke dort für Vollbild. Auf dem Laptop siehst du die Moderatoren-Ansicht mit Antworten und der nächsten Folie.
    - **Gespiegelt**: Wähle im Bereich «Show» **«Vollbild hier»**. Die Antworten hast du dann auf Papier.
-6. Steuerung: **→ / Leertaste** weiter, **←** zurück, **P** Pause, **A** Audio abspielen/stoppen. Ein Presenter-Clicker funktioniert auch.
+6. Steuerung: **→ / Leertaste** weiter, **←** zurück, **A** Audio abspielen/stoppen. Ein Presenter-Clicker funktioniert auch.
 7. Punkte trägst du direkt im Bereich «Show» ein, er zeigt immer die aktuelle Runde. Danach mit «Weiter» den Zwischenstand zeigen.
 8. Am Schluss klickst du auf **«Abend speichern»** und gibst die Datei dem nächsten Host.
 

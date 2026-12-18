@@ -332,10 +332,9 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
           <div class="row">
             <button id="prevB">‹ Zurück</button>
             <button class="pri big" id="nextB">Weiter ›</button>
-            <button id="pauseB">Pause</button>
             <button id="fullB">Vollbild hier</button>
           </div>
-          <p class="hint"><kbd>→</kbd> <kbd>Leertaste</kbd> weiter · <kbd>←</kbd> zurück · <kbd>P</kbd> Pause · <kbd>A</kbd> Audio abspielen/stoppen · Presenter-Clicker gehen auch.<br>
+          <p class="hint"><kbd>→</kbd> <kbd>Leertaste</kbd> weiter · <kbd>←</kbd> zurück · <kbd>A</kbd> Audio abspielen/stoppen · Presenter-Clicker gehen auch.<br>
           Laptop und Beamer <b>erweitert</b>: «Beamer öffnen», Fenster auf den Beamer ziehen, dort doppelklicken für Vollbild. Bildschirm <b>gespiegelt</b>: «Vollbild hier».</p>
         </div>
         <div>
@@ -559,7 +558,6 @@ if(BEAMER){
     if(k==='f'||k==='F'){fs();return}
     if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();up({ktq:1,t:'nav',d:1})}
     else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();up({ktq:1,t:'nav',d:-1})}
-    else if('pPbB.'.includes(k)&&k.length===1)up({ktq:1,t:'pause'});
     else if(k==='a'||k==='A')up({ktq:1,t:'audio'});
   });
 } else {
@@ -572,7 +570,6 @@ function changed(){persist();syncShow()}
 handle=m=>{
   if(m.t==='hello')sendAll({ktq:1,t:'state',S,V});
   if(m.t==='nav')go(m.d);
-  if(m.t==='pause')togglePause();
   if(m.t==='audio')toggleAudio();
 };
 repaint=()=>paintAll();
@@ -589,18 +586,17 @@ function paintAll(){
   $('slLabel').textContent=`${i+1} / ${L.length} · ${sl.g?sl.g+' · ':''}${sl.label}`;
   $('nxLabel').textContent=nx?`${nx.g?nx.g+' · ':''}${nx.label}`:'';
   $('prevB').disabled=i===0;$('nextB').disabled=i>=L.length-1;
-  $('pauseB').textContent=V.pause?'Pause beenden':'Pause';$('pauseB').classList.toggle('pri',V.pause);
+
 }
 
 /* ----- show navigation ----- */
 function go(d){const L=slides(),i=Math.min(L.length-1,Math.max(0,curIdx(L)+d));setCur(L[i].id)}
 function setCur(id){S.cur=id;changed();renderNotes()}
-function togglePause(){V.pause=!V.pause;syncShow()}
 const player=$('player');
 function toggleAudio(){if($('audioBox').hidden||!player.src)return;player.paused?player.play().catch(()=>{}):player.pause()}
 player.addEventListener('play',()=>{V.play=audFor;syncShow()});
 player.addEventListener('pause',()=>{V.play=null;syncShow()});
-$('prevB').onclick=()=>go(-1);$('nextB').onclick=()=>go(1);$('pauseB').onclick=togglePause;
+$('prevB').onclick=()=>go(-1);$('nextB').onclick=()=>go(1);
 $('jump').onchange=e=>setCur(e.target.value);
 function renderJump(L=slides()){
   let h='',g=null;
@@ -656,7 +652,6 @@ addEventListener('keydown',e=>{
   const k=e.key;
   if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(1)}
   else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(-1)}
-  else if('pPbB.'.includes(k)&&k.length===1)togglePause();
   else if(k==='a'||k==='A')toggleAudio();
 });
 
