@@ -42,7 +42,9 @@ Wenn es danach immer noch unentschieden ist, teilen sich die Teams den Platz. Ei
 
 ## Fragen aus Word übernehmen
 
-Unter «Fragen» → **«Word-Datei importieren»** (oder einfach mit «Laden») liest die App ein Word-Dokument (.docx) ein. Sie erkennt:
+Unter «Fragen» findest du oben den Kasten **«Fragen übernehmen»**. Dort sind beide Wege an einem Ort: **«Word-Datei importieren»** für alle Runden auf einmal und **«Aus Excel oder Tabelle einfügen»** für eine Runde, die du daneben auswählst.
+
+«Word-Datei importieren» (oder einfach «Laden») liest die App ein Word-Dokument (.docx) ein. Sie erkennt:
 
 - Überschriften wie **«Runde 1»**, «Runde 5 - Spezialrunde»
 - Zeilen mit **«Frage:»** und **«Antwort:»**, als eigene Absätze oder im selben Absatz
@@ -53,7 +55,7 @@ Hat eine Runde keine «Frage:»-Zeilen (z. B. eine Verkostung), werden die Zeile
 
 ## Vorbereitung zuhause
 
-1. Öffne die App, wähle «Fragen» und erfasse die Fragen, oder importiere dein Word-Dokument. Du kannst sie auch aus Excel einfügen: Spalten Frage, Antwort und optional Notiz markieren, kopieren und unter «Aus Excel oder Tabelle einfügen» einfügen.
+1. Öffne die App, wähle «Fragen» und erfasse die Fragen, oder importiere dein Word-Dokument. Du kannst sie auch aus Excel einfügen: Spalten Frage, Antwort und optional Notiz markieren, kopieren, im Kasten «Fragen übernehmen» unter «Aus Excel oder Tabelle einfügen» einfügen, die Runde wählen und «Übernehmen» klicken.
 2. Klicke auf **«Fragen speichern»**. Die Datei nimmst du mit, z. B. per Mail oder auf einem USB-Stick.
 
 ## Am Abend

@@ -80,6 +80,12 @@ dialog::backdrop{background:#0009}
 @media(max-width:700px){.qf{grid-template-columns:minmax(0,1fr)}}
 details summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:14px;padding:6px 0}
 details .cfg{margin-top:8px}
+.imp{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:4px 0 16px;background:var(--panel)}
+.imp h3{margin:0 0 10px;font-size:16px}
+.impg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}
+.impg .sub{margin:6px 0 0}
+.inl{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+@media(max-width:800px){.impg{grid-template-columns:1fr}}
 .media{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .media img{height:64px;border-radius:8px;border:1px solid var(--line)}
 .media audio{height:40px;max-width:280px}
@@ -269,10 +275,20 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
   <div class="tab" data-tab="fragen">
     <section id="qSec">
       <div class="lbl"><h2>Fragen</h2>
-        <div class="acts"><label class="fbtn"><input type="file" id="openDocx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><span>Word-Datei importieren</span></label><button id="saveQ">Fragen speichern</button><label class="fbtn"><input type="file" id="openQ" accept=".json,application/json,.docx"><span>Fragen laden</span></label></div></div>
+        <div class="acts"><button id="saveQ">Fragen speichern</button><label class="fbtn"><input type="file" id="openQ" accept=".json,application/json,.docx"><span>Fragen laden</span></label></div></div>
       <p class="sub">Pro Frage Text, Antwort und optional ein Bild oder ein Audio. Eine Frage nur mit Bild zeigt das Bild gross. Eine Frage nur mit Audio zeigt eine Musik-Animation. Zuhause vorbereiten, mit «Fragen speichern» als Datei mitnehmen und am Abend laden.</p>
       <p class="note" id="qOff" hidden>«Fragen am Beamer zeigen» ist ausgeschaltet (Einstellungen). Die Fragen werden vorgelesen. Die Stechfrage unten funktioniert trotzdem.</p>
-      <div id="qWrap"><div class="rtabs" id="rtabs"></div><div id="qed"></div></div>
+      <div id="qWrap">
+      <div class="imp"><h3>Fragen übernehmen</h3>
+        <div class="impg">
+          <div><label class="fbtn"><input type="file" id="openDocx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><span>Word-Datei importieren</span></label>
+            <p class="sub">Alle Runden auf einmal. Erkennt «Runde 1», «Frage:», «Antwort:» und «Schätzfragen».</p></div>
+          <details id="pasteBox"><summary>Aus Excel oder Tabelle einfügen</summary>
+            <p class="sub" style="margin:6px 0">Zellen in Excel markieren (Spalten: Frage, Antwort, optional Notiz), kopieren und hier einfügen. Eine Zeile pro Frage, beginnt bei Frage 1.</p>
+            <textarea id="pasteTa" rows="5"></textarea>
+            <div class="row"><label class="inl">in <select id="pasteR"></select></label><button id="pasteGo">Übernehmen</button></div></details>
+        </div></div>
+      <div class="rtabs" id="rtabs"></div><div id="qed"></div></div>
     </section>
     <section>
       <h2>Stechfrage / Schätzfragen</h2>
@@ -663,9 +679,9 @@ function renderQ(){
   if(qr>=S.rounds)qr=0;const r=qr;
   $('qOff').hidden=S.mod.questions;$('qWrap').hidden=!S.mod.questions;
   renderRtabs();
+  $('pasteR').innerHTML=Array.from({length:S.rounds},(_,i)=>`<option value="${i}"${i===r?' selected':''}>Runde ${i+1}</option>`).join('');
   let h=`<div class="row" style="margin:0 0 6px"><label class="fbtn"><input type="file" id="bulk" multiple accept="image/*,audio/*"><span>Mehrere Bilder/Audios hochladen</span></label>
-    <details style="flex:1"><summary>Aus Excel oder Tabelle einfügen</summary><p class="sub" style="margin:6px 0">Zellen in Excel markieren (Spalten: Frage, Antwort, optional Notiz), kopieren und hier einfügen. Eine Zeile pro Frage, beginnt bei Frage 1.</p>
-    <textarea id="pasteTa" rows="5"></textarea><div class="row"><button id="pasteGo">Übernehmen</button></div></details></div>
+    </div>
     <p class="sub">Für Bilder- oder Musikrunden: Dateien werden nach Dateiname sortiert und den Fragen 1, 2, 3 … dieser Runde zugeordnet.</p>`;
   for(let i=0;i<S.q;i++){const d=qd(r,i),more=d.c||d.info;
     h+=`<div class="qc" data-i="${i}" style="--c:var(--r${r+1})"><div class="qn">${i+1}</div><div class="qf">
@@ -714,11 +730,11 @@ function onRemove(e){const b=e.target.closest('[data-rm]');if(!b)return;
   if(b.dataset.k.startsWith('tb')){delete S.tbs[+b.dataset.k.slice(2)].img;renderTb()}else{setQ(qr,+b.dataset.k,b.dataset.rm,null);renderQ()}changed();audFor=null}
 $('qed').addEventListener('change',onUpload);$('tbList').addEventListener('change',onUpload);
 $('qed').addEventListener('click',onRemove);$('tbList').addEventListener('click',onRemove);
-$('qed').addEventListener('click',e=>{
-  if(e.target.id!=='pasteGo')return;
+$('pasteGo').addEventListener('click',()=>{const pr=+$('pasteR').value;
   const rows=$('pasteTa').value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(l.includes('\t')?'\t':';').map(s=>s.trim()));
-  rows.slice(0,S.q).forEach((c,i)=>{setQ(qr,i,'t',c[0]);setQ(qr,i,'a',c[1]||'');if(c[2])setQ(qr,i,'info',c[2])});
-  renderQ();changed();toast(`${Math.min(rows.length,S.q)} Fragen übernommen${rows.length>S.q?` (${rows.length-S.q} zu viel, ignoriert)`:''}`);
+  if(!rows.length){toast('Zuerst Zellen aus Excel einfügen');return}
+  rows.slice(0,S.q).forEach((c,i)=>{setQ(pr,i,'t',c[0]);setQ(pr,i,'a',c[1]||'');if(c[2])setQ(pr,i,'info',c[2])});
+  qr=pr;$('pasteTa').value='';renderQ();changed();toast(`${Math.min(rows.length,S.q)} Fragen in Runde ${pr+1} übernommen${rows.length>S.q?` (${rows.length-S.q} zu viel, ignoriert)`:''}`);
 });
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
