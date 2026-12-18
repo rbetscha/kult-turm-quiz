@@ -58,6 +58,25 @@ Unter «Fragen» findest du oben den Kasten **«Fragen übernehmen»**. Dort sin
 
 Hat eine Runde keine «Frage:»-Zeilen (z. B. eine Verkostung), werden die Zeilen als Antworten übernommen. Vor dem Übernehmen zeigt die App, was sie erkannt hat. Teams und Punkte bleiben dabei erhalten. Alte .doc-Dateien zuerst in Word als .docx speichern. Kontrolliere nach dem Import kurz die Runden.
 
+## Online-Speicher (Supabase)
+
+Fragensets lassen sich zusätzlich online speichern. So haben alle Hosts eine gemeinsame Fragen-Bibliothek und können frühere Sets wiederverwenden. Bilder und Musik werden mitgespeichert.
+
+**Benutzen:** Unter «Fragen» → **«Online speichern»** (Name eingeben, gleicher Name überschreibt nach Rückfrage) und **«Online laden»** (Liste aller Sets mit Datum und wer gespeichert hat; ✕ löscht für alle). Beim ersten Mal meldest du dich mit dem gemeinsamen Host-Login an. Die Anmeldung bleibt auf dem Laptop gespeichert. Laden ersetzt die aktuellen Fragen, Teams und Punkte bleiben.
+
+**Einmalig einrichten** (ca. 10 Minuten, kostenlos):
+
+1. Auf [supabase.com](https://supabase.com) ein Konto anlegen und ein **neues Projekt** erstellen: Name z. B. «kult-turm-quiz», ein Datenbank-Passwort wählen (gut aufbewahren), Region in Europa.
+2. Im Projekt **«SQL Editor»** öffnen, den Inhalt von [`supabase/setup.sql`](https://github.com/rbetscha/kult-turm-quiz/blob/main/supabase/setup.sql) einfügen und **«Run»** klicken. Das legt die Tabelle und den geschützten Speicher für Bilder und Musik an.
+3. Unter **«Authentication»** die Einstellung «Allow new users to sign up» **ausschalten**. So kann sich niemand Fremdes ein Konto anlegen.
+4. Unter **«Authentication» → «Users» → «Add user»** das gemeinsame Host-Login anlegen (E-Mail und Passwort, «Auto Confirm User» an). Dieses Login gibst du den Hosts weiter.
+5. Unter **«Project Settings» → «API Keys»** (bzw. «Data API») die **Projekt-URL** und den **öffentlichen Schlüssel** (anon / publishable) kopieren.
+6. In der App unter **«Einstellungen» → «Online-Speicher»** beide Werte eintragen und **«Anmelden»**.
+
+Der öffentliche Schlüssel darf in der App stehen. Geschützt sind die Daten durch das Login: Ohne Anmeldung kann niemand Fragen lesen, ändern oder löschen. Damit die anderen Hosts URL und Schlüssel nicht selbst eintragen müssen, können die beiden Werte auch fest in der App hinterlegt werden (`SB_DEFAULT` in `index.html`). Dann brauchen sie nur noch das Login.
+
+Hinweis: Kostenlose Supabase-Projekte werden nach einer Woche ohne Nutzung pausiert. Im Supabase-Dashboard lässt sich das Projekt mit einem Klick wieder starten. Die gespeicherten Fragen bleiben erhalten.
+
 ## Vorbereitung zuhause
 
 1. Öffne die App, wähle «Fragen» und erfasse die Fragen, oder importiere dein Word-Dokument. Du kannst sie auch aus Excel einfügen: Spalten Frage, Antwort und optional Notiz markieren, kopieren, im Kasten «Fragen übernehmen» unter «Aus Excel oder Tabelle einfügen» einfügen, die Runde wählen und «Übernehmen» klicken.
@@ -82,8 +101,8 @@ Alles wird automatisch im Browser dieses Laptops gespeichert, auch Bilder und Mu
 - **Abend-Datei:** alles (Teams, Punkte, Fragen)
 - **Fragen-Datei:** nur die Fragen
 
-Das **Archiv** zeigt die früheren Abende auf diesem Laptop.
+Das **Archiv** zeigt die früheren Abende auf diesem Laptop. Fragensets kannst du zusätzlich online speichern, siehe «Online-Speicher (Supabase)».
 
 ## Technisches
 
-Die App besteht aus einer einzigen Datei, `index.html`, dazu die Intro-Musik `intro.mp3` (komponiert mit `tools/intro-compose.py`). Sie braucht keinen Server und kein Login, und es werden keine Daten ins Internet übertragen. Das Beamer-Fenster ist dieselbe Seite mit `#beamer` und wird über die Browser-Fenster synchronisiert.
+Die App besteht aus einer einzigen Datei, `index.html`, dazu die Intro-Musik `intro.mp3` (komponiert mit `tools/intro-compose.py`). Sie braucht keinen Server und kein Login. Daten werden nur ins Internet übertragen, wenn du den Online-Speicher (Supabase) benutzt. Das Beamer-Fenster ist dieselbe Seite mit `#beamer` und wird über die Browser-Fenster synchronisiert.

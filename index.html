@@ -301,7 +301,7 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
   <div class="tab" data-tab="fragen">
     <section id="qSec">
       <div class="lbl"><h2>Fragen</h2>
-        <div class="acts"><button id="saveQ">Fragen speichern</button><label class="fbtn"><input type="file" id="openQ" accept=".json,application/json,.docx"><span>Fragen laden</span></label></div></div>
+        <div class="acts"><button id="saveQ">Fragen speichern</button><label class="fbtn"><input type="file" id="openQ" accept=".json,application/json,.docx"><span>Fragen laden</span></label><button id="cloudSave">Online speichern</button><button id="cloudOpen">Online laden</button></div></div>
       <p class="sub">Pro Frage Text, Antwort und optional ein Bild oder ein Audio. Eine Frage nur mit Bild zeigt das Bild gross. Eine Frage nur mit Audio zeigt eine Musik-Animation. Zuhause vorbereiten, mit «Fragen speichern» als Datei mitnehmen und am Abend laden.</p>
       <p class="note" id="qOff" hidden>«Fragen am Beamer zeigen» ist ausgeschaltet (Einstellungen). Die Fragen werden vorgelesen. Die Stechfrage unten funktioniert trotzdem.</p>
       <div id="qWrap">
@@ -372,6 +372,12 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
       <div class="row"><button id="newNight">Abend abschliessen &amp; neuen starten</button></div>
     </section>
     <section>
+      <h2>Online-Speicher (Supabase)</h2>
+      <p class="sub">Fragensets für alle Hosts gemeinsam online speichern und laden («Fragen» → «Online speichern» / «Online laden»). Bilder und Musik werden mitgespeichert. Die Einrichtung steht in der Anleitung unter «Online-Speicher».</p>
+      <div class="cfg"><label>Projekt-URL<input id="sbUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></label><label>Öffentlicher Schlüssel (anon / publishable)<input id="sbKey" placeholder="eyJ… oder sb_publishable_…" autocomplete="off" spellcheck="false"></label></div>
+      <div class="row"><span id="sbState" class="sub" style="margin:0;flex:1"></span><button id="sbLoginB">Anmelden</button><button id="sbLogoutB" hidden>Abmelden</button></div>
+    </section>
+    <section>
       <h2>Archiv</h2>
       <p class="sub">Frühere Abende auf diesem Laptop. «Abend speichern» und «Abend abschliessen» legen den Abend hier ab.</p>
       <div id="arch"></div>
@@ -380,6 +386,15 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
 </main>
 
 <div id="full"><button class="x" id="fullX">Schliessen</button><div id="fullSv" style="position:absolute;inset:0"></div></div>
+<dialog id="sbDlg"><form method="dialog" id="sbForm"><h2 style="font-size:26px">Online-Speicher: Anmelden</h2>
+  <p class="sub" style="margin:0 0 12px">Mit dem gemeinsamen Host-Login. Die Anmeldung bleibt auf diesem Laptop gespeichert.</p>
+  <label>E-Mail<input id="sbEmail" type="email" autocomplete="username" required></label>
+  <label style="margin-top:10px">Passwort<input id="sbPw" type="password" autocomplete="current-password" required></label>
+  <p id="sbErr" class="note" hidden></p>
+  <div class="row"><button class="pri" id="sbGo" value="ok">Anmelden</button><button id="sbCancel" value="cancel" formnovalidate>Abbrechen</button></div></form></dialog>
+<dialog id="cloudDlg" style="max-width:680px;width:calc(100% - 32px)"><h2 style="font-size:26px">Online gespeicherte Fragen</h2>
+  <p class="sub" id="cloudInfo" style="margin:0 0 8px"></p><div id="cloudList"></div>
+  <div class="row"><button id="cloudClose">Schliessen</button></div></dialog>
 <dialog id="dlg"><h2 id="dlgT" style="font-size:26px"></h2><p id="dlgP"></p>
   <div class="row"><button class="pri" id="dlgOk">OK</button><button id="dlgNo">Abbrechen</button></div></dialog>
 </div>
@@ -849,6 +864,99 @@ $('openFile').addEventListener('change',loadFile);$('openQ').addEventListener('c
 $('newNight').onclick=async()=>{if(await ask('Abend abschliessen?','Der aktuelle Abend wird im Archiv abgelegt. Danach startet ein neuer Abend mit denselben Teams, leeren Punkten und leeren Fragen.')){
   archiveCur();S.teams.forEach(t=>t.pts=[]);S.title='';S.qs=[];S.tbs=[{t:'',a:''}];S.tbi=0;S.tbv={};S.cur='w';S.nid=uid();V={pause:false,play:null};renderAll();changed();toast('Neuer Abend gestartet');location.hash='teams'}};
 
+/* ----- online storage (Supabase): shared question library for all hosts -----
+   talks to Supabase's REST, Auth and Storage endpoints directly with fetch; no library needed */
+const SB_DEFAULT={url:'',key:''};   // can be preset here so hosts only need the login
+const SBK='ktq-sb',SBS='ktq-sb-session',BUCKET='quiz-media';
+const sbCfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem(SBK))||{}}catch(e){}return{url:(c.url||SB_DEFAULT.url||'').trim().replace(/\/+$/,''),key:(c.key||SB_DEFAULT.key||'').trim()}};
+const sbSess=()=>{try{return JSON.parse(localStorage.getItem(SBS))}catch(e){return null}};
+const sbSetSess=x=>{x?localStorage.setItem(SBS,JSON.stringify(x)):localStorage.removeItem(SBS);renderSb()};
+class SbErr extends Error{constructor(m,st){super(m);this.status=st}}
+async function sbAuth(grant,body){
+  const c=sbCfg(),r=await fetch(`${c.url}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new SbErr(j.error_description||j.msg||j.message||('Fehler '+r.status),r.status);
+  const x={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||body.email||(sbSess()||{}).email};
+  sbSetSess(x);return x}
+function sbLoginDlg(){return new Promise(res=>{const d=$('sbDlg');$('sbErr').hidden=true;$('sbEmail').value=(sbSess()||{}).email||$('sbEmail').value;$('sbPw').value='';
+  $('sbForm').onsubmit=async e=>{e.preventDefault();$('sbGo').disabled=true;
+    try{await sbAuth('password',{email:$('sbEmail').value.trim(),password:$('sbPw').value});d.close();res(true)}
+    catch(err){$('sbErr').textContent=err.status===400?'E-Mail oder Passwort stimmt nicht.':'Anmeldung nicht möglich: '+err.message;$('sbErr').hidden=false}
+    finally{$('sbGo').disabled=false}};
+  $('sbCancel').onclick=()=>{d.close();res(false)};d.onclose=()=>res(false);d.showModal();$('sbEmail').value?$('sbPw').focus():$('sbEmail').focus()})}
+async function sbToken(){
+  let x=sbSess();
+  if(x&&x.expires_at-60000<Date.now()){try{x=await sbAuth('refresh_token',{refresh_token:x.refresh_token})}catch(e){sbSetSess(null);x=null}}
+  if(!x&&!await sbLoginDlg())throw new SbErr('cancel',0);
+  return sbSess().access_token}
+async function sbFetch(path,opt={},retry=true){
+  const c=sbCfg();if(!c.url||!c.key){location.hash='setup';$('sbUrl').focus();throw new SbErr('Online-Speicher ist noch nicht eingerichtet: Projekt-URL und Schlüssel unter «Einstellungen» eintragen.',0)}
+  const tk=await sbToken();
+  let r;try{r=await fetch(c.url+path,{...opt,headers:{apikey:c.key,Authorization:'Bearer '+tk,...(opt.headers||{})}})}
+  catch(e){throw new SbErr('Keine Verbindung zum Online-Speicher. Internet prüfen.',0)}
+  if(r.status===401&&retry){sbSetSess(null);return sbFetch(path,opt,false)}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new SbErr(j.message||j.error||('Fehler '+r.status),r.status)}
+  return r}
+const sbFail=e=>{if(e&&e.message!=='cancel')ask('Online-Speicher',e.message||String(e),true)};
+const qsetData=()=>({kind:'ktq-fragen',v:3,title:S.title,rounds:S.rounds,q:S.q,qs:clone(S.qs),tbs:clone(S.tbs)});
+const encPath=id=>encodeURIComponent(id);
+async function sbList(){const r=await sbFetch('/rest/v1/question_sets?select=id,title,rounds,questions,media_count,updated_at,updated_by&order=updated_at.desc');return r.json()}
+async function cloudSave(){
+  try{
+    const data=qsetData(),ids=mediaIds(data),filled=data.qs.reduce((a,r)=>a+(r||[]).filter(d=>d&&(d.t||d.a||d.img||d.aud)).length,0);
+    if(!filled&&!(data.tbs||[]).some(d=>d.t)){ask('Nichts zu speichern','Es sind noch keine Fragen erfasst.',true);return}
+    const list=await sbList();
+    const name=await askName(S.title||'Fragen vom '+today());if(!name)return;
+    const same=list.find(x=>(x.title||'').trim().toLowerCase()===name.trim().toLowerCase());
+    if(same&&!await ask('Überschreiben?',`Online gibt es bereits «${same.title}» (gespeichert ${dstr(Date.parse(same.updated_at))}). Mit den aktuellen Fragen überschreiben?`))return;
+    toast(ids.length?`Wird hochgeladen (${ids.length} Bilder/Audios) …`:'Wird gespeichert …');
+    for(const id of ids){const b=await store.get('m:'+id);if(!(b instanceof Blob))continue;
+      try{await sbFetch(`/storage/v1/object/${BUCKET}/${encPath(id)}`,{method:'POST',headers:{'Content-Type':b.type||'application/octet-stream','x-upsert':'false'},body:b})}
+      catch(e){if(!(e.status===409||e.status===400&&/exist|duplicate/i.test(e.message)))throw e}}
+    data.title=name;
+    const row={title:name,data,rounds:data.rounds,questions:filled,media_count:ids.length,updated_at:new Date().toISOString(),updated_by:(sbSess()||{}).email||null};
+    if(same)await sbFetch(`/rest/v1/question_sets?id=eq.${same.id}`,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+    else await sbFetch('/rest/v1/question_sets',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+    toast(`«${name}» online gespeichert`)}
+  catch(e){sbFail(e)}}
+function askName(def){return new Promise(res=>{const d=$('dlg');$('dlgT').textContent='Online speichern';
+  $('dlgP').innerHTML='<label>Name des Fragensets<input id="nameIn" maxlength="120"></label>';$('nameIn').value=def;$('dlgNo').hidden=false;
+  const ok=()=>{const v=$('nameIn').value.trim();d.close();res(v||null)};
+  $('dlgOk').onclick=ok;$('nameIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};$('dlgNo').onclick=()=>{d.close();res(null)};d.onclose=()=>res(null);d.showModal();$('nameIn').select()})}
+async function cloudOpen(){
+  let list;try{list=await sbList()}catch(e){sbFail(e);return}
+  const d=$('cloudDlg');$('cloudInfo').textContent=list.length?`${list.length===1?'1 Fragenset':list.length+' Fragensets, neueste zuerst'}. Laden ersetzt die aktuellen Fragen, Teams und Punkte bleiben.`:'';
+  $('cloudList').innerHTML=list.length?list.map(x=>`<div class="ai" data-id="${esc(x.id)}"><div><b>${esc(x.title||'Ohne Titel')}</b><small>${x.rounds||'?'} Runden · ${x.questions||0} Fragen${x.media_count?` · ${x.media_count} Bilder/Audios`:''} · ${esc(dstr(Date.parse(x.updated_at)))}${x.updated_by?' · '+esc(x.updated_by):''}</small></div>
+    <div class="acts"><button class="pri" data-a="load">Laden</button><button class="ghost" data-a="del" aria-label="Online löschen">✕</button></div></div>`).join(''):'<div class="empty">Noch keine Fragen online gespeichert.</div>';
+  $('cloudList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=list.find(y=>y.id===b.closest('.ai').dataset.id);if(!x)return;
+    if(b.dataset.a==='load'){d.close();await cloudLoad(x)}
+    if(b.dataset.a==='del'){d.close();if(await ask('Online löschen?',`«${x.title}» wird für alle Hosts gelöscht. Das kann nicht rückgängig gemacht werden.`)){
+      try{await sbFetch(`/rest/v1/question_sets?id=eq.${x.id}`,{method:'DELETE',headers:{Prefer:'return=minimal'}});toast(`«${x.title}» gelöscht`)}catch(err){sbFail(err)}}cloudOpen()}};
+  $('cloudClose').onclick=()=>d.close();d.showModal()}
+async function cloudLoad(x){
+  if(!await ask('Fragen übernehmen?',`«${x.title}» ersetzt die aktuellen Fragen. Teams und Punkte bleiben.`))return;
+  try{
+    toast('Wird geladen …');
+    const r=await sbFetch(`/rest/v1/question_sets?id=eq.${x.id}&select=data`),[row]=await r.json();
+    if(!row||!row.data||row.data.kind!=='ktq-fragen')throw new SbErr('Dieses Fragenset ist leer oder beschädigt.',0);
+    const data=row.data,ids=mediaIds(data);let miss=0;
+    for(const id of ids){if(!/^m[\w]+$/.test(id))continue;if(await store.get('m:'+id) instanceof Blob)continue;
+      try{const m=await sbFetch(`/storage/v1/object/authenticated/${BUCKET}/${encPath(id)}`);await store.set('m:'+id,await m.blob());MEDP.delete(id);MED.delete(id)}catch(e){if(e.message==='cancel')throw e;miss++}}
+    S.rounds=data.rounds||S.rounds;S.q=data.q||S.q;S.qs=Array.isArray(data.qs)?data.qs:[];S.tbs=data.tbs||[];S.tbi=0;S.tbv={};S.mod.questions=true;
+    if(!S.title&&data.title)S.title=data.title;
+    S=norm(S);renderAll();changed();
+    if(miss)ask('Teilweise geladen',`${miss} Bilder/Audios konnten nicht geladen werden.`,true);else toast(`«${x.title}» geladen`)}
+  catch(e){sbFail(e)}}
+function renderSb(){if(!$('sbUrl'))return;const c=sbCfg(),x=sbSess();
+  if(document.activeElement!==$('sbUrl'))$('sbUrl').value=c.url;if(document.activeElement!==$('sbKey'))$('sbKey').value=c.key;
+  $('sbState').textContent=!c.url||!c.key?'Noch nicht eingerichtet.':x?`Angemeldet als ${x.email||'Host'}.`:'Eingerichtet, nicht angemeldet.';
+  $('sbLogoutB').hidden=!x;$('sbLoginB').hidden=!!x}
+const sbSaveCfg=()=>{localStorage.setItem(SBK,JSON.stringify({url:$('sbUrl').value.trim(),key:$('sbKey').value.trim()}));renderSb()};
+$('sbUrl').onchange=sbSaveCfg;$('sbKey').onchange=sbSaveCfg;
+$('sbLoginB').onclick=async()=>{sbSaveCfg();const c=sbCfg();if(!c.url||!c.key){ask('Online-Speicher','Zuerst Projekt-URL und Schlüssel eintragen.',true);return}if(await sbLoginDlg())toast('Angemeldet')};
+$('sbLogoutB').onclick=()=>{sbSetSess(null);toast('Abgemeldet')};
+$('cloudSave').onclick=cloudSave;$('cloudOpen').onclick=cloudOpen;
+renderSb();
+
 /* ----- boot ----- */
 (async()=>{
   let x=await store.get('state'),a=await store.get('archive');
@@ -950,7 +1058,7 @@ async function importDocx(file){
 
 /* ----- Anleitung: README.md aus dem Repository anzeigen ----- */
 var helpDone=false;
-function mdInline(t){return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+function mdInline(t){return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(?<![">])(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
 function md(src){
   const L=src.replace(/\r/g,'').split('\n'),out=[];let i=0,lead=true;
   while(i<L.length){const l=L[i];
