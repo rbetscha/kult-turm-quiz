@@ -18,8 +18,7 @@ Software für den Quizabend im Kult-Turm. Damit erfasst du Teams, Fragen und Pun
 
 Unter **Einstellungen** gibt es zwei Schalter:
 - **«Fragen am Beamer zeigen»:** Aus heisst, du liest die Fragen vor. Die Show zeigt dann nur den Rundenstart, «Antworten abgeben», den Zwischenstand und das Finale. Im Bereich «Fragen» bleibt dann nur die Stechfrage.
-- **«Auflösung nach jeder Runde zeigen»:** Nach der Abgabe gehst du die Fragen nochmals durch und liest die Antworten vor. Du siehst sie auf dem Laptop, der Beamer zeigt nur die Frage.
-- **«Richtige Antwort auch auf dem Beamer einblenden»:** Normalerweise aus, weil die Antworten mündlich vorgelesen werden. Eingeschaltet erscheint die Antwort auf der Auflösung, und bei Auswahlantworten wird die richtige farbig markiert.
+- **«Auflösung nach jeder Runde zeigen»:** Nach der Abgabe gehst du die Fragen nochmals durch. Der Beamer zeigt jede Frage zusammen mit der richtigen Antwort, bei Auswahlantworten wird die richtige farbig markiert. Ausgeschaltet gibt es keine Auflösung am Beamer, und du liest die Antworten nur vor.
 
 ## Ablauf der Show
 

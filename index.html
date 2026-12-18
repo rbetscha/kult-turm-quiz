@@ -349,8 +349,7 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
       </div>
       <label style="margin-top:14px">Begrüssungstext auf dem Beamer (optional)<textarea id="cfgWelcome" rows="2" placeholder="z. B. Handys weg – viel Spass!"></textarea></label>
       <label class="chk"><input type="checkbox" id="modQ"><span>Fragen am Beamer zeigen<small>Aus: Du liest die Fragen vor. Die Show zeigt nur Rundenstart, Antworten abgeben, Zwischenstand und Finale.</small></span></label>
-      <label class="chk"><input type="checkbox" id="modA"><span>Auflösung nach jeder Runde zeigen<small>Nach der Abgabe die Fragen nochmals einzeln durchgehen. Du liest die Antworten vor, sie stehen auf dem Laptop.</small></span></label>
-      <label class="chk"><input type="checkbox" id="modS"><span>Richtige Antwort auch auf dem Beamer einblenden<small>Normalerweise aus: Die Antworten werden mündlich vorgelesen.</small></span></label>
+      <label class="chk"><input type="checkbox" id="modA"><span>Auflösung nach jeder Runde zeigen<small>Nach der Abgabe jede Frage nochmals zeigen, zusammen mit der richtigen Antwort. Bei Auswahlantworten wird die richtige farbig markiert.</small></span></label>
       <div class="row"><button id="newNight">Abend abschliessen &amp; neuen starten</button></div>
     </section>
     <section>
@@ -407,7 +406,7 @@ function norm(x){x=x||{};x.v=3;x.nid=x.nid||uid();x.title=x.title||'';x.rounds=x
   x.teams=Array.isArray(x.teams)?x.teams:[];x.teams.forEach(t=>{t.id=t.id||uid();t.pts=Array.isArray(t.pts)?t.pts:[]});
   x.mod=Object.assign({questions:true,answers:true},x.mod);x.qs=Array.isArray(x.qs)?x.qs:[];
   x.tbs=(Array.isArray(x.tbs)?x.tbs:x.tb?[x.tb]:[]).filter(d=>d&&typeof d==='object').map(d=>Object.assign({t:'',a:''},d));if(!x.tbs.length)x.tbs=[{t:'',a:''}];delete x.tb;
-  x.tbi=Math.min(Math.max(0,x.tbi|0),x.tbs.length-1);x.tbv=x.tbv&&typeof x.tbv==='object'?x.tbv:{};x.mod=Object.assign({showAns:false},x.mod);
+  x.tbi=Math.min(Math.max(0,x.tbi|0),x.tbs.length-1);x.tbv=x.tbv&&typeof x.tbv==='object'?x.tbv:{};x.mod=x.mod||{};delete x.mod.showAns;
   x.cur=x.cur||'w';x.welcome=x.welcome||'';return x}
 const blank=()=>norm({teams:['Team 1','Team 2','Team 3','Team 4','Team 5','Team 6'].map(nm=>({name:nm}))});
 let S=blank(),ARCH=[],V={pause:false,play:null};
@@ -462,7 +461,7 @@ function svHTML(sl){
   case 'r':return `<div class="in rnd" style="--c:var(--r${sl.r+1})">${kick}<h1>Runde ${sl.r+1}</h1><p class="sm">${S.mod.questions?S.q+' Fragen':''}</p></div>`;
   case 'q':case 'a':{
     const d=qd(sl.r,sl.i),A=sl.k==='a',ch=String(d.c||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,8);
-    const showA=A&&S.mod.showAns,an=String(d.a||'').trim().toLowerCase(),hit=showA?ch.findIndex((c,j)=>c.toLowerCase()===an||LET[j].toLowerCase()===an||(LET[j]+')').toLowerCase()===an):-1;
+    const showA=A,an=String(d.a||'').trim().toLowerCase(),hit=showA?ch.findIndex((c,j)=>c.toLowerCase()===an||LET[j].toLowerCase()===an||(LET[j]+')').toLowerCase()===an):-1;
     const iu=murl(d.img),hasAud=!!d.aud,playing=V.play===sl.id.replace(/^a/,'q')||V.play===sl.id;
     const len=String(d.t||'').length+(ch.length?60:0)+(iu||hasAud?60:0),fs=len<70?8:len<140?6.2:len<240?4.8:3.8;
     const choices=ch.length?`<ol class="ch">${ch.map((c,j)=>`<li class="${j===hit?'hit':hit>=0?'dim':''}"><b>${LET[j]}</b>${esc(c)}</li>`).join('')}</ol>`:'';
@@ -755,15 +754,14 @@ function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL
 
 /* ----- settings ----- */
 function renderSettings(){$('cfgTitle').value=S.title;$('cfgRounds').value=S.rounds;$('cfgQ').value=S.q;$('cfgWelcome').value=S.welcome;
-  $('modQ').checked=S.mod.questions;$('modA').checked=S.mod.answers;$('modA').disabled=!S.mod.questions;
-  $('modS').checked=S.mod.showAns;$('modS').disabled=!S.mod.questions||!S.mod.answers}
+  $('modQ').checked=S.mod.questions;$('modA').checked=S.mod.answers;$('modA').disabled=!S.mod.questions}
 $('cfgTitle').oninput=e=>{S.title=e.target.value;renderMeta();changed()};
 $('cfgWelcome').oninput=e=>{S.welcome=e.target.value;changed()};
 $('cfgRounds').onchange=e=>{S.rounds=Math.min(8,Math.max(1,n(e.target.value)||6));renderAll();changed()};
 $('cfgQ').onchange=e=>{S.q=Math.min(30,Math.max(1,n(e.target.value)||8));renderAll();changed()};
 $('modQ').onchange=e=>{S.mod.questions=e.target.checked;renderAll();changed()};
 $('modA').onchange=e=>{S.mod.answers=e.target.checked;renderAll();changed()};
-$('modS').onchange=e=>{S.mod.showAns=e.target.checked;renderAll();changed()};
+
 
 function renderMeta(){$('meta').textContent=(S.title?S.title+' · ':'')+`${S.teams.length} Teams · ${S.rounds} Runden à ${S.q} Fragen`+(S.mod.questions?'':' · Fragen werden vorgelesen')}
 function renderAll(){notesFor=null;audFor=null;renderMeta();renderTable();renderSettings();renderQ();renderTb();renderNotes();paintAll();renderArch()}
