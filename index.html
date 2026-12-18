@@ -103,6 +103,7 @@ details .cfg{margin-top:8px}
 .lbl span{color:var(--mute);font-weight:600}
 .box{aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;background:var(--stage)}
 button.big{min-height:56px;font-size:18px;padding:0 28px}
+[hidden]{display:none!important}
 .notes{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--bg);display:grid;gap:6px}
 .notes b{font-size:13px;color:var(--mute);font-weight:600;display:block}
 .notes .ans{font-size:22px;font-weight:800}
@@ -128,6 +129,7 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 .sv .lead{font-size:5cqh;font-weight:600;margin:3cqh 0 0;white-space:pre-line;max-width:80cqw}
 .sv .sm{font-size:3.2cqh;color:#a79fae;margin:2cqh 0 0}
 .sv .wel{justify-content:center}
+.sv .weq{position:absolute;right:6cqw;bottom:6cqh;--c:var(--acc,#ff5a36)}
 .sv .wel h1{font-size:24cqh}
 .sv .chips{display:flex;flex-wrap:wrap;gap:1.4cqh;margin-top:5cqh}
 .sv .chips span{font-size:2.8cqh;font-weight:800;padding:1cqh 2.2cqh;border-radius:99px;background:#2a222e}
@@ -341,7 +343,7 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
           <div class="lbl">Als Nächstes <span id="nxLabel"></span></div>
           <div class="box" id="pvNext"></div>
           <label style="margin-top:14px">Springen zu<select id="jump"></select></label>
-          <div class="notes" id="audioBox" hidden><b>Audio zu dieser Frage</b><audio id="player" controls preload="auto"></audio></div>
+          <div class="notes" id="audioBox" hidden><b id="audioLbl">Audio zu dieser Frage</b><audio id="player" controls preload="auto"></audio></div>
           <div id="notes"></div>
         </div>
       </div>
@@ -364,6 +366,7 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
         <label>Fragen pro Runde<input id="cfgQ" type="number" min="1" max="30" inputmode="numeric"></label>
       </div>
       <label style="margin-top:14px">Begrüssungstext auf dem Beamer (optional)<textarea id="cfgWelcome" rows="2" placeholder="z. B. Handys weg – viel Spass!"></textarea></label>
+      <label class="chk"><input type="checkbox" id="modI"><span>Intro-Musik auf der Begrüssung<small>Eigene Kult-Turm-Melodie (25 Sek.). In der Show auf der Begrüssung mit Taste A oder ▶ starten. Beim Weiterschalten wird sie ausgeblendet.</small></span></label>
       <label class="chk"><input type="checkbox" id="modQ"><span>Fragen am Beamer zeigen<small>Aus: Du liest die Fragen vor. Die Show zeigt nur Rundenstart, Antworten abgeben, Zwischenstand und Finale.</small></span></label>
       <label class="chk"><input type="checkbox" id="modA"><span>Auflösung nach jeder Runde zeigen<small>Nach der Abgabe jede Frage nochmals zeigen, zusammen mit der richtigen Antwort. Bei Auswahlantworten wird die richtige farbig markiert.</small></span></label>
       <div class="row"><button id="newNight">Abend abschliessen &amp; neuen starten</button></div>
@@ -420,7 +423,7 @@ async function unpackMedia(x){
 
 function norm(x){x=x||{};x.v=3;x.nid=x.nid||uid();x.title=x.title||'';x.rounds=x.rounds||6;x.q=x.q||8;
   x.teams=Array.isArray(x.teams)?x.teams:[];x.teams.forEach(t=>{t.id=t.id||uid();t.pts=Array.isArray(t.pts)?t.pts:[]});
-  x.mod=Object.assign({questions:true,answers:true},x.mod);x.qs=Array.isArray(x.qs)?x.qs:[];
+  x.mod=Object.assign({questions:true,answers:true,intro:true},x.mod);x.qs=Array.isArray(x.qs)?x.qs:[];
   x.tbs=(Array.isArray(x.tbs)?x.tbs:x.tb?[x.tb]:[]).filter(d=>d&&typeof d==='object').map(d=>Object.assign({t:'',a:''},d));if(!x.tbs.length)x.tbs=[{t:'',a:''}];delete x.tb;
   x.tbi=Math.min(Math.max(0,x.tbi|0),x.tbs.length-1);x.tbv=x.tbv&&typeof x.tbv==='object'?x.tbv:{};x.mod=x.mod||{};delete x.mod.showAns;
   x.cur=x.cur||'w';x.welcome=x.welcome||'';return x}
@@ -480,7 +483,7 @@ function svHTML(sl){
   const kick=`<div class="kick">${esc(S.title||'Kult-Turm Quiz')}</div>`;
   const head=(r,right)=>`<div class="hd"><span>Runde ${r+1}</span><span>${right}</span></div>`;
   switch(sl.k){
-  case 'w':return `<div class="in wel"><div class="kick">${esc(S.title||'Herzlich willkommen')}</div><h1>Kult-Turm<br><em>Quiz</em></h1>${S.welcome?`<p class="lead">${esc(S.welcome)}</p>`:''}${S.teams.length?`<div class="chips">${S.teams.map(t=>`<span>${esc(t.name)}</span>`).join('')}</div>`:''}</div>`;
+  case 'w':return `<div class="in wel"><div class="kick">${esc(S.title||'Herzlich willkommen')}</div><h1>Kult-Turm<br><em>Quiz</em></h1>${S.welcome?`<p class="lead">${esc(S.welcome)}</p>`:''}${S.teams.length?`<div class="chips">${S.teams.map(t=>`<span>${esc(t.name)}</span>`).join('')}</div>`:''}${V.play==='w'||V.play==='w-out'?`<div class="weq">${eq(1,1)}</div>`:''}</div>`;
   case 'r':return `<div class="in rnd" style="--c:var(--r${sl.r+1})">${kick}<h1>Runde ${sl.r+1}</h1><p class="sm">${S.mod.questions?S.q+' Fragen':''}</p></div>`;
   case 'q':case 'a':{
     const d=qd(sl.r,sl.i),A=sl.k==='a',ch=String(d.c||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,8);
@@ -603,11 +606,18 @@ function renderJump(L=slides()){
   L.forEach(s=>{if(s.g!==g){if(g!==null)h+='</optgroup>';g=s.g;h+=g?`<optgroup label="${esc(g)}">`:''}h+=`<option value="${s.id}">${esc(s.label)}</option>`});
   $('jump').innerHTML=h+(g?'</optgroup>':'');
 }
+let fadeT=null;
 function setupAudio(sl){
+  if(sl.k==='w'&&S.mod.intro){if(audFor==='w')return;clearInterval(fadeT);player.pause();player.volume=1;V.play=null;audFor='w';
+    $('audioLbl').textContent='Intro-Musik (Taste A)';$('audioBox').hidden=false;player.src='intro.mp3';return}
+  if(audFor==='w'&&!player.paused){/* let the intro fade out instead of stopping abruptly */
+    audFor='w-out';$('audioBox').hidden=true;clearInterval(fadeT);
+    fadeT=setInterval(()=>{player.volume=Math.max(0,player.volume-.06);if(player.volume<=0){clearInterval(fadeT);player.pause();player.volume=1;if(audFor==='w-out'){audFor=null;player.removeAttribute('src')}}},80);return}
+  $('audioLbl').textContent='Audio zu dieser Frage';
   const d=(sl.k==='q'||sl.k==='a')?qd(sl.r,sl.i):{},qid=sl.k==='a'?'q'+sl.id.slice(1):sl.id;
   if(audFor===qid&&d.aud)return;
   if(sl.k==='c'&&audFor&&audFor.startsWith(`q${sl.r}-`))return;
-  player.pause();V.play=null;audFor=d.aud?qid:null;$('audioBox').hidden=!d.aud;
+  clearInterval(fadeT);player.volume=1;player.pause();V.play=null;audFor=d.aud?qid:null;$('audioBox').hidden=!d.aud;
   if(d.aud)media(d.aud).then(u=>{if(audFor===qid&&u){player.src=u}});else player.removeAttribute('src');
 }
 function renderNotes(){
@@ -774,13 +784,14 @@ function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL
 
 /* ----- settings ----- */
 function renderSettings(){$('cfgTitle').value=S.title;$('cfgRounds').value=S.rounds;$('cfgQ').value=S.q;$('cfgWelcome').value=S.welcome;
-  $('modQ').checked=S.mod.questions;$('modA').checked=S.mod.answers;$('modA').disabled=!S.mod.questions}
+  $('modQ').checked=S.mod.questions;$('modI').checked=S.mod.intro;$('modA').checked=S.mod.answers;$('modA').disabled=!S.mod.questions}
 $('cfgTitle').oninput=e=>{S.title=e.target.value;renderMeta();changed()};
 $('cfgWelcome').oninput=e=>{S.welcome=e.target.value;changed()};
 $('cfgRounds').onchange=e=>{S.rounds=Math.min(8,Math.max(1,n(e.target.value)||6));renderAll();changed()};
 $('cfgQ').onchange=e=>{S.q=Math.min(30,Math.max(1,n(e.target.value)||8));renderAll();changed()};
 $('modQ').onchange=e=>{S.mod.questions=e.target.checked;renderAll();changed()};
 $('modA').onchange=e=>{S.mod.answers=e.target.checked;renderAll();changed()};
+$('modI').onchange=e=>{S.mod.intro=e.target.checked;audFor=null;renderAll();changed()};
 
 
 function renderMeta(){$('meta').textContent=(S.title?S.title+' · ':'')+`${S.teams.length} Teams · ${S.rounds} Runden à ${S.q} Fragen`+(S.mod.questions?'':' · Fragen werden vorgelesen')}
