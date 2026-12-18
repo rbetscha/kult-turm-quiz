@@ -64,18 +64,9 @@ Ganze Abende lassen sich online speichern. So haben alle Hosts eine gemeinsame B
 
 **Benutzen:** Oben auf **«Speichern»** → Name eingeben → **«Online speichern»**. Gibt es den Namen schon, fragt die App, ob sie überschreiben soll. Mit **«Laden»** siehst du die Liste aller online gespeicherten Abende mit Datum und wer gespeichert hat. ✕ löscht einen Eintrag für alle. Beim ersten Mal meldest du dich mit dem gemeinsamen Host-Login an, danach bleibt der Laptop angemeldet. Ältere Einträge mit «nur Fragen» ersetzen beim Laden nur die Fragen.
 
-**Einmalig einrichten** (ca. 10 Minuten, kostenlos):
+**Einrichten:** nicht nötig. Der Online-Speicher ist für das Kult-Turm-Quiz bereits eingerichtet. Du brauchst nur das gemeinsame Host-Login.
 
-1. Auf [supabase.com](https://supabase.com) ein Konto anlegen und ein **neues Projekt** erstellen: Name z. B. «kult-turm-quiz», ein Datenbank-Passwort wählen (gut aufbewahren), Region in Europa.
-2. Im Projekt **«SQL Editor»** öffnen, den Inhalt von [`supabase/setup.sql`](https://github.com/rbetscha/kult-turm-quiz/blob/main/supabase/setup.sql) einfügen und **«Run»** klicken. Das legt die Tabelle und den geschützten Speicher für Bilder und Musik an.
-3. Unter **«Authentication»** die Einstellung «Allow new users to sign up» **ausschalten**. So kann sich niemand Fremdes ein Konto anlegen.
-4. Unter **«Authentication» → «Users» → «Add user»** das gemeinsame Host-Login anlegen (E-Mail und Passwort, «Auto Confirm User» an). Dieses Login gibst du den Hosts weiter.
-5. Unter **«Project Settings» → «API Keys»** (bzw. «Data API») die **Projekt-URL** und den **öffentlichen Schlüssel** (anon / publishable) kopieren.
-6. In der App unter **«Einstellungen» → «Online-Speicher»** beide Werte eintragen und **«Anmelden»**.
-
-Der öffentliche Schlüssel darf in der App stehen. Geschützt sind die Daten durch das Login: Ohne Anmeldung kann niemand Fragen lesen, ändern oder löschen. Für das Kult-Turm-Projekt (Region Zürich) sind URL und Schlüssel bereits fest in der App hinterlegt (`SB_DEFAULT` in `index.html`). Die Hosts brauchen nur noch das Login.
-
-Hinweis: Kostenlose Supabase-Projekte werden nach einer Woche ohne Nutzung pausiert. Im Supabase-Dashboard lässt sich das Projekt mit einem Klick wieder starten. Die gespeicherten Fragen bleiben erhalten.
+Hinweis: Kostenlose Supabase-Projekte werden nach einer Woche ohne Nutzung pausiert. Meldet die App «Keine Verbindung zum Online-Speicher», muss die verantwortliche Person das Projekt im Supabase-Dashboard mit einem Klick wieder starten. Die gespeicherten Abende bleiben erhalten.
 
 ## Speichern und Laden
 
@@ -113,3 +104,16 @@ Das **Archiv** («Einstellungen & Archiv») zeigt die früheren Abende auf diese
 ## Technisches
 
 Die App besteht aus einer einzigen Datei, `index.html`, dazu die Intro-Musik `intro.mp3` (komponiert mit `tools/intro-compose.py`). Sie braucht keinen Server und kein Login. Daten werden nur ins Internet übertragen, wenn du den Online-Speicher (Supabase) benutzt. Das Beamer-Fenster ist dieselbe Seite mit `#beamer` und wird über die Browser-Fenster synchronisiert.
+
+### Online-Speicher neu einrichten (nur falls nötig)
+
+Das ist bereits erledigt. Es braucht dies nur, wenn ein neues Supabase-Projekt angelegt werden muss (ca. 10 Minuten, kostenlos):
+
+1. Auf [supabase.com](https://supabase.com) ein Konto anlegen und ein **neues Projekt** erstellen: Name z. B. «kult-turm-quiz», ein Datenbank-Passwort wählen (gut aufbewahren), Region in Europa.
+2. Im Projekt **«SQL Editor»** öffnen, den Inhalt von [`supabase/setup.sql`](https://github.com/rbetscha/kult-turm-quiz/blob/main/supabase/setup.sql) einfügen und **«Run»** klicken. Das legt die Tabelle und den geschützten Speicher für Bilder und Musik an.
+3. Unter **«Authentication»** die Einstellung «Allow new users to sign up» **ausschalten**. So kann sich niemand Fremdes ein Konto anlegen.
+4. Unter **«Authentication» → «Users» → «Add user»** das gemeinsame Host-Login anlegen (E-Mail und Passwort, «Auto Confirm User» an). Dieses Login erhalten die Hosts.
+5. Unter **«Project Settings» → «API Keys»** (bzw. «Data API») die **Projekt-URL** und den **öffentlichen Schlüssel** (anon / publishable) kopieren.
+6. Beide Werte als `SB_DEFAULT` in `index.html` eintragen. Alternativ lassen sie sich pro Laptop unter **«Einstellungen» → «Online-Speicher»** eintragen.
+
+Der öffentliche Schlüssel darf in der App stehen. Geschützt sind die Daten durch das Login: Ohne Anmeldung kann niemand Abende lesen, ändern oder löschen. Das aktuelle Projekt liegt in der Region Zürich.
