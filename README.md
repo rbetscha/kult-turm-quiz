@@ -49,7 +49,7 @@ Wenn es danach immer noch unentschieden ist, teilen sich die Teams den Platz. Ei
 
 Unter «Fragen» findest du oben den Kasten **«Fragen übernehmen»**. Dort sind beide Wege an einem Ort: **«Word-Datei importieren»** für alle Runden auf einmal und **«Aus Excel oder Tabelle einfügen»** für eine Runde, die du daneben auswählst.
 
-«Word-Datei importieren» (oder einfach «Laden») liest die App ein Word-Dokument (.docx) ein. Sie erkennt:
+«Word-Datei importieren» (oder oben «Laden» → «Datei wählen») liest die App ein Word-Dokument (.docx) ein. Sie erkennt:
 
 - Überschriften wie **«Runde 1»**, «Runde 5 - Spezialrunde»
 - Zeilen mit **«Frage:»** und **«Antwort:»**, als eigene Absätze oder im selben Absatz
@@ -60,9 +60,9 @@ Hat eine Runde keine «Frage:»-Zeilen (z. B. eine Verkostung), werden die Zeile
 
 ## Online-Speicher (Supabase)
 
-Fragensets lassen sich zusätzlich online speichern. So haben alle Hosts eine gemeinsame Fragen-Bibliothek und können frühere Sets wiederverwenden. Bilder und Musik werden mitgespeichert.
+Ganze Abende lassen sich online speichern. So haben alle Hosts eine gemeinsame Bibliothek und können frühere Abende und Fragen wiederverwenden. Bilder und Musik werden mitgespeichert.
 
-**Benutzen:** Unter «Fragen» → **«Online speichern»** (Name eingeben, gleicher Name überschreibt nach Rückfrage) und **«Online laden»** (Liste aller Sets mit Datum und wer gespeichert hat; ✕ löscht für alle). Beim ersten Mal meldest du dich mit dem gemeinsamen Host-Login an. Die Anmeldung bleibt auf dem Laptop gespeichert. Laden ersetzt die aktuellen Fragen, Teams und Punkte bleiben.
+**Benutzen:** Oben auf **«Speichern»** → Name eingeben → **«Online speichern»**. Gibt es den Namen schon, fragt die App, ob sie überschreiben soll. Mit **«Laden»** siehst du die Liste aller online gespeicherten Abende mit Datum und wer gespeichert hat. ✕ löscht einen Eintrag für alle. Beim ersten Mal meldest du dich mit dem gemeinsamen Host-Login an, danach bleibt der Laptop angemeldet. Ältere Einträge mit «nur Fragen» ersetzen beim Laden nur die Fragen.
 
 **Einmalig einrichten** (ca. 10 Minuten, kostenlos):
 
@@ -77,31 +77,38 @@ Der öffentliche Schlüssel darf in der App stehen. Geschützt sind die Daten du
 
 Hinweis: Kostenlose Supabase-Projekte werden nach einer Woche ohne Nutzung pausiert. Im Supabase-Dashboard lässt sich das Projekt mit einem Klick wieder starten. Die gespeicherten Fragen bleiben erhalten.
 
+## Speichern und Laden
+
+Oben rechts gibt es nur zwei Knöpfe. Gespeichert und geladen wird immer **der ganze Abend**: Teams, Punkte, Fragen, Bilder und Musik.
+
+- **«Speichern»:** Name eingeben, dann **«Online speichern»** (für alle Hosts) oder **«Als Datei»** (z. B. für einen USB-Stick).
+- **«Laden»:** einen online gespeicherten Abend wählen oder **«Datei wählen …»** (Abend-Datei, ältere Fragen-Datei oder Word-Dokument).
+
+Vor dem Laden wird der aktuelle Abend im Archiv auf diesem Laptop abgelegt.
+
 ## Vorbereitung zuhause
 
-1. Öffne die App, wähle «Fragen» und erfasse die Fragen, oder importiere dein Word-Dokument. Du kannst sie auch aus Excel einfügen: Spalten Frage, Antwort und optional Notiz markieren, kopieren, im Kasten «Fragen übernehmen» unter «Aus Excel oder Tabelle einfügen» einfügen, die Runde wählen und «Übernehmen» klicken.
-2. Klicke auf **«Fragen speichern»**. Die Datei nimmst du mit, z. B. per Mail oder auf einem USB-Stick.
+1. Unter «Einstellungen» → **«Abend abschliessen & neuen starten»**, falls noch ein alter Abend offen ist (Teams bleiben, Punkte und Fragen werden leer). Titel eintragen.
+2. Unter «Fragen» die Fragen erfassen oder dein Word-Dokument importieren. Du kannst sie auch aus Excel einfügen: Spalten Frage, Antwort und optional Notiz markieren, kopieren, im Kasten «Fragen übernehmen» unter «Aus Excel oder Tabelle einfügen» einfügen, die Runde wählen und «Übernehmen» klicken.
+3. Oben auf **«Speichern»** → **«Online speichern»**.
 
 ## Am Abend
 
 1. Laptop an den Beamer anschliessen und die App öffnen.
-2. Die Abend-Datei des letzten Hosts laden, falls du eine hast. Darin sind die Teams. Mit **«Laden»** oben rechts öffnest du sie.
-3. Wähle «Einstellungen» → **«Abend abschliessen & neuen starten»** und trag den Titel ein.
-4. Lade deine Fragen-Datei, entweder mit «Laden» oder unter «Fragen» → «Fragen laden». Teams und Punkte bleiben dabei erhalten.
-5. Bildschirm einrichten:
+2. Oben auf **«Laden»** und deinen vorbereiteten Abend öffnen.
+3. Unter «Teams & Punkte» die Teams dieses Abends prüfen oder eintragen.
+4. Bildschirm einrichten:
    - **Erweitert** (empfohlen): Klicke auf **«Beamer öffnen»**, zieh das neue Fenster auf den Beamer und doppelklicke dort für Vollbild. Auf dem Laptop siehst du die Moderatoren-Ansicht mit Antworten und der nächsten Folie.
    - **Gespiegelt**: Wähle im Bereich «Show» **«Vollbild hier»**. Die Antworten hast du dann auf Papier.
-6. Steuerung: **→ / Leertaste** weiter, **←** zurück, **A** Audio abspielen/stoppen. Ein Presenter-Clicker funktioniert auch.
-7. Punkte trägst du direkt im Bereich «Show» ein, er zeigt immer die aktuelle Runde. Danach mit «Weiter» den Zwischenstand zeigen.
-8. Am Schluss klickst du auf **«Abend speichern»** und gibst die Datei dem nächsten Host.
+5. Steuerung: **→ / Leertaste** weiter, **←** zurück, **A** Audio abspielen/stoppen. Ein Presenter-Clicker funktioniert auch.
+6. Punkte trägst du direkt im Bereich «Show» ein, er zeigt immer die aktuelle Runde. Danach mit «Weiter» den Zwischenstand zeigen.
+7. Am Schluss oben auf **«Speichern»** → **«Online speichern»**. Dann hat auch der nächste Host die Teams.
 
 ## Wo die Daten gespeichert sind
 
-Alles wird automatisch im Browser dieses Laptops gespeichert, auch Bilder und Musik, und überlebt einen Neustart. Bilder und Musik stecken auch in den gespeicherten Dateien. Eine Musikrunde kann die Datei darum einige MB gross machen. Andere Geräte sehen es nicht, darum gibst du den Stand als Datei weiter:
-- **Abend-Datei:** alles (Teams, Punkte, Fragen)
-- **Fragen-Datei:** nur die Fragen
+Alles wird automatisch im Browser dieses Laptops gespeichert, auch Bilder und Musik, und überlebt einen Neustart. Andere Geräte sehen das nicht. Damit andere Hosts den Abend haben, speicherst du ihn mit «Speichern» online oder als Datei. In einer Datei stecken auch Bilder und Musik, eine Musikrunde kann sie darum einige MB gross machen.
 
-Das **Archiv** zeigt die früheren Abende auf diesem Laptop. Fragensets kannst du zusätzlich online speichern, siehe «Online-Speicher (Supabase)».
+Das **Archiv** («Einstellungen & Archiv») zeigt die früheren Abende auf diesem Laptop.
 
 ## Technisches
 

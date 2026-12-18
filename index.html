@@ -71,6 +71,7 @@ label.chk small{display:block;color:var(--mute);font-weight:400;font-size:14px}
 .ai{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .ai b{display:block}.ai small{color:var(--mute);font-size:14px}
 .ai .acts button{min-height:40px;padding:0 14px}
+#loadOnline .ai{flex-wrap:nowrap}#loadOnline .ai>div:first-child{flex:1;min-width:0}#loadOnline .ai .acts{display:flex;gap:6px;flex:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--stage);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:50;box-shadow:0 6px 24px #0005}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:22px;max-width:440px}
 dialog::backdrop{background:#0009}
@@ -268,8 +269,8 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
   <div class="top">
     <div><h1>Kult-Turm <span>Quiz</span></h1><p id="meta"></p></div>
     <div class="acts">
-      <button id="save">Abend speichern</button>
-      <label class="fbtn dark"><input type="file" id="openFile" accept=".json,application/json,.docx"><span>Laden</span></label>
+      <button id="saveB">Speichern</button>
+      <button id="loadB">Laden</button>
       <button class="pri" id="openBeamer">Beamer öffnen</button>
     </div>
   </div>
@@ -302,8 +303,8 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
   <div class="tab" data-tab="fragen">
     <section id="qSec">
       <div class="lbl"><h2>Fragen</h2>
-        <div class="acts"><button id="saveQ">Fragen speichern</button><label class="fbtn"><input type="file" id="openQ" accept=".json,application/json,.docx"><span>Fragen laden</span></label><button id="cloudSave">Online speichern</button><button id="cloudOpen">Online laden</button></div></div>
-      <p class="sub">Pro Frage Text, Antwort und optional ein Bild oder ein Audio. Eine Frage nur mit Bild zeigt das Bild gross. Eine Frage nur mit Audio zeigt eine Musik-Animation. Zuhause vorbereiten, mit «Fragen speichern» als Datei mitnehmen und am Abend laden.</p>
+        </div>
+      <p class="sub">Pro Frage Text, Antwort und optional ein Bild oder ein Audio. Eine Frage nur mit Bild zeigt das Bild gross. Eine Frage nur mit Audio zeigt eine Musik-Animation. Zuhause vorbereiten und oben mit «Speichern» online sichern.</p>
       <p class="note" id="qOff" hidden>«Fragen am Beamer zeigen» ist ausgeschaltet (Einstellungen). Die Fragen werden vorgelesen. Die Stechfrage unten funktioniert trotzdem.</p>
       <div id="qWrap">
       <div class="imp"><h3>Fragen übernehmen</h3>
@@ -360,7 +361,7 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
   <div class="tab" data-tab="setup">
     <section>
       <h2>Einstellungen</h2>
-      <p class="sub">Gilt für den aktuellen Abend und wird mit «Abend speichern» mitgespeichert.</p>
+      <p class="sub">Gilt für den aktuellen Abend und wird mit «Speichern» mitgespeichert.</p>
       <div class="cfg">
         <label>Datum / Titel des Abends<input id="cfgTitle" placeholder="z. B. Sonntag, 20. Dezember"></label>
         <label>Anzahl Runden<input id="cfgRounds" type="number" min="1" max="8" inputmode="numeric"></label>
@@ -374,13 +375,13 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
     </section>
     <section>
       <h2>Online-Speicher (Supabase)</h2>
-      <p class="sub">Fragensets für alle Hosts gemeinsam online speichern und laden («Fragen» → «Online speichern» / «Online laden»). Bilder und Musik werden mitgespeichert. Die Einrichtung steht in der Anleitung unter «Online-Speicher».</p>
+      <p class="sub">Ganze Abende für alle Hosts gemeinsam online speichern und laden (oben «Speichern» / «Laden»). Bilder und Musik werden mitgespeichert. Die Einrichtung steht in der Anleitung unter «Online-Speicher».</p>
       <div class="cfg"><label>Projekt-URL<input id="sbUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></label><label>Öffentlicher Schlüssel (anon / publishable)<input id="sbKey" placeholder="eyJ… oder sb_publishable_…" autocomplete="off" spellcheck="false"></label></div>
       <div class="row"><span id="sbState" class="sub" style="margin:0;flex:1"></span><button id="sbLoginB">Anmelden</button><button id="sbLogoutB" hidden>Abmelden</button></div>
     </section>
     <section>
       <h2>Archiv</h2>
-      <p class="sub">Frühere Abende auf diesem Laptop. «Abend speichern» und «Abend abschliessen» legen den Abend hier ab.</p>
+      <p class="sub">Frühere Abende auf diesem Laptop. «Speichern», «Laden» und «Abend abschliessen» legen den Abend hier ab.</p>
       <div id="arch"></div>
     </section>
   </div>
@@ -393,9 +394,15 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
   <label style="margin-top:10px">Passwort<input id="sbPw" type="password" autocomplete="current-password" required></label>
   <p id="sbErr" class="note" hidden></p>
   <div class="row"><button class="pri" id="sbGo" value="ok">Anmelden</button><button id="sbCancel" value="cancel" formnovalidate>Abbrechen</button></div></form></dialog>
-<dialog id="cloudDlg" style="max-width:680px;width:calc(100% - 32px)"><h2 style="font-size:26px">Online gespeicherte Fragen</h2>
-  <p class="sub" id="cloudInfo" style="margin:0 0 8px"></p><div id="cloudList"></div>
-  <div class="row"><button id="cloudClose">Schliessen</button></div></dialog>
+<dialog id="saveDlg" style="max-width:520px;width:calc(100% - 32px)"><h2 style="font-size:26px">Abend speichern</h2>
+  <p class="sub" style="margin:0 0 12px">Der ganze Abend: Teams, Punkte, Fragen, Bilder und Musik.</p>
+  <label>Name<input id="saveName" maxlength="120"></label>
+  <p class="sub" id="saveInfo" style="margin:10px 0 0"></p>
+  <div class="row"><button class="pri" id="saveOnline">Online speichern</button><button id="saveFile">Als Datei</button><button class="ghost" id="saveCancel">Abbrechen</button></div></dialog>
+<dialog id="loadDlg" style="max-width:680px;width:calc(100% - 32px)"><h2 style="font-size:26px">Abend laden</h2>
+  <p class="sub" style="margin:0 0 6px">Ein laufender Abend mit Punkten wird vorher im Archiv auf diesem Laptop abgelegt.</p>
+  <div id="loadOnline"></div>
+  <div class="row"><label class="fbtn"><input type="file" id="loadFileIn" accept=".json,application/json,.docx"><span>Datei wählen …</span></label><button class="ghost" id="loadClose">Schliessen</button></div></dialog>
 <dialog id="dlg"><h2 id="dlgT" style="font-size:26px"></h2><p id="dlgP"></p>
   <div class="row"><button class="pri" id="dlgOk">OK</button><button id="dlgNo">Abbrechen</button></div></dialog>
 </div>
@@ -416,7 +423,7 @@ const TO=location.origin==='null'?'*':location.origin;
 const store=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('ktq',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(m,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',m),q=f(t.objectStore('kv'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)}));
   return{get:k=>tx('readonly',s=>s.get(k)).catch(()=>{try{return JSON.parse(localStorage.getItem('ktq-'+k))}catch(e){return null}}),
-    set:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{try{localStorage.setItem('ktq-'+k,JSON.stringify(v))}catch(e){toast('Speicher voll – bitte «Abend speichern» als Datei')}})}})();
+    set:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{try{localStorage.setItem('ktq-'+k,JSON.stringify(v))}catch(e){toast('Speicher voll – bitte «Speichern» → «Als Datei»')}})}})();
 
 /* media (pictures, audio) live in the store as Blobs; the quiz state only holds their ids */
 const MED=new Map(),MEDP=new Map();
@@ -848,8 +855,6 @@ $('arch').addEventListener('click',async e=>{
   if(b.dataset.a==='open'&&x.nid!==S.nid&&await ask('Abend öffnen?',`«${name}» wird geöffnet. Der aktuelle Abend wird vorher im Archiv abgelegt.`)){archiveCur();useState(x.state);scrollTo({top:0,behavior:'smooth'})}
   if(b.dataset.a==='del'&&await ask('Aus dem Archiv löschen?',`«${name}» wird auf diesem Laptop gelöscht.`)){ARCH=ARCH.filter(y=>y.nid!==nid);store.set('archive',ARCH);renderArch()}
 });
-$('save').onclick=async()=>{archiveCur();await download(S,'kult-turm-quiz_'+slug(S.title||today())+'.json');toast('Datei heruntergeladen und im Archiv abgelegt')};
-$('saveQ').onclick=()=>download({kind:'ktq-fragen',v:3,title:S.title,rounds:S.rounds,q:S.q,qs:S.qs,tbs:S.tbs},'kult-turm-quiz_fragen_'+slug(S.title||today())+'.json');
 async function loadFile(e){
   const f=e.target.files[0];e.target.value='';if(!f)return;
   if(/\.docx$/i.test(f.name)){importDocx(f);return}
@@ -863,11 +868,11 @@ async function loadFile(e){
   if(hasPts(S)&&x.nid!==S.nid&&!await ask('Abend laden?','Der aktuelle Abend wird vorher im Archiv abgelegt.'))return;
   await unpackMedia(x);archiveCur();useState(x);archiveCur();toast('Abend geladen');
 }
-$('openFile').addEventListener('change',loadFile);$('openQ').addEventListener('change',loadFile);$('openDocx').addEventListener('change',loadFile);
+$('openDocx').addEventListener('change',loadFile);
 $('newNight').onclick=async()=>{if(await ask('Abend abschliessen?','Der aktuelle Abend wird im Archiv abgelegt. Danach startet ein neuer Abend mit denselben Teams, leeren Punkten und leeren Fragen.')){
-  archiveCur();S.teams.forEach(t=>t.pts=[]);S.title='';S.qs=[];S.tbs=[{t:'',a:''}];S.tbi=0;S.tbv={};S.cur='w';S.nid=uid();V={pause:false,play:null};renderAll();changed();toast('Neuer Abend gestartet');location.hash='teams'}};
+  archiveCur();S.teams.forEach(t=>t.pts=[]);S.title='';S.savedAs='';S.qs=[];S.tbs=[{t:'',a:''}];S.tbi=0;S.tbv={};S.cur='w';S.nid=uid();V={pause:false,play:null};renderAll();changed();toast('Neuer Abend gestartet');location.hash='teams'}};
 
-/* ----- online storage (Supabase): shared question library for all hosts -----
+/* ----- online storage (Supabase): shared library of whole evenings for all hosts -----
    talks to Supabase's REST, Auth and Storage endpoints directly with fetch; no library needed */
 /* Kult-Turm project; the publishable key is public by design, access needs the host login (RLS) */
 const SB_DEFAULT={url:'https://lmlqzxpupohzweouhjnn.supabase.co',key:'sb_publishable_ZAZ_DadRjPi_w6OZ6_vD9Q_C6L1UXB3'};
@@ -901,53 +906,63 @@ async function sbFetch(path,opt={},retry=true){
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new SbErr(j.message||j.error||('Fehler '+r.status),r.status)}
   return r}
 const sbFail=e=>{if(e&&e.message!=='cancel')ask('Online-Speicher',e.message||String(e),true)};
-const qsetData=()=>({kind:'ktq-fragen',v:3,title:S.title,rounds:S.rounds,q:S.q,qs:clone(S.qs),tbs:clone(S.tbs)});
 const encPath=id=>encodeURIComponent(id);
-async function sbList(){const r=await sbFetch('/rest/v1/question_sets?select=id,title,rounds,questions,media_count,updated_at,updated_by&order=updated_at.desc');return r.json()}
-async function cloudSave(){
+const sbReady=()=>{const c=sbCfg();return!!(c.url&&c.key)};
+async function sbList(){const r=await sbFetch('/rest/v1/question_sets?select=id,kind,title,rounds,questions,teams,media_count,updated_at,updated_by&order=updated_at.desc');return r.json()}
+const qCount=x=>(x.qs||[]).reduce((a,r)=>a+(r||[]).filter(d=>d&&(d.t||d.a||d.img||d.aud)).length,0);
+async function upMedia(ids){for(const id of ids){const b=await store.get('m:'+id);if(!(b instanceof Blob))continue;
+  try{await sbFetch(`/storage/v1/object/${BUCKET}/${encPath(id)}`,{method:'POST',headers:{'Content-Type':b.type||'application/octet-stream','x-upsert':'false'},body:b})}
+  catch(e){if(!(e.status===409||e.status===400&&/exist|duplicate/i.test(e.message)))throw e}}}
+async function downMedia(ids){let miss=0;for(const id of ids){if(!/^m[\w]+$/.test(id))continue;if(await store.get('m:'+id) instanceof Blob)continue;
+  try{const m=await sbFetch(`/storage/v1/object/authenticated/${BUCKET}/${encPath(id)}`);await store.set('m:'+id,await m.blob());MEDP.delete(id);MED.delete(id)}catch(e){if(e.message==='cancel')throw e;miss++}}return miss}
+/* ----- one «Speichern» for the whole evening: online or as file ----- */
+function openSave(){const d=$('saveDlg');$('saveName').value=S.savedAs||S.title||'Quiz-Abend '+today();
+  const ready=sbReady(),x=sbSess();$('saveOnline').hidden=!ready;
+  $('saveInfo').textContent=!ready?'Online-Speicher ist nicht eingerichtet (Einstellungen). Speichern als Datei geht immer.':x?`Online für alle Hosts, angemeldet als ${x.email||'Host'}.`:'Online für alle Hosts. Beim ersten Mal meldest du dich mit dem Host-Login an.';
+  d.showModal();$('saveName').select()}
+const saveName=()=>{const n=$('saveName').value.trim()||S.title||'Quiz-Abend '+today();if(!S.title)S.title=n;S.savedAs=n;return n};
+$('saveName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(sbReady()?$('saveOnline'):$('saveFile')).click()}};
+$('saveCancel').onclick=()=>$('saveDlg').close();
+$('saveFile').onclick=async()=>{const n=saveName();$('saveDlg').close();renderAll();changed();archiveCur();await download(S,'kult-turm-quiz_'+slug(n)+'.json');toast('Datei heruntergeladen und im Archiv abgelegt')};
+$('saveOnline').onclick=async()=>{const n=saveName();$('saveDlg').close();renderAll();changed();
   try{
-    const data=qsetData(),ids=mediaIds(data),filled=data.qs.reduce((a,r)=>a+(r||[]).filter(d=>d&&(d.t||d.a||d.img||d.aud)).length,0);
-    if(!filled&&!(data.tbs||[]).some(d=>d.t)){ask('Nichts zu speichern','Es sind noch keine Fragen erfasst.',true);return}
-    const list=await sbList();
-    const name=await askName(S.title||'Fragen vom '+today());if(!name)return;
-    const same=list.find(x=>(x.title||'').trim().toLowerCase()===name.trim().toLowerCase());
-    if(same&&!await ask('Überschreiben?',`Online gibt es bereits «${same.title}» (gespeichert ${dstr(Date.parse(same.updated_at))}). Mit den aktuellen Fragen überschreiben?`))return;
+    const list=await sbList(),same=list.find(x=>(x.title||'').trim().toLowerCase()===n.toLowerCase());
+    if(same&&!await ask('Überschreiben?',`Online gibt es bereits «${same.title}» (gespeichert ${dstr(Date.parse(same.updated_at))}). Mit dem aktuellen Abend überschreiben?`))return;
+    const data=clone(S),ids=mediaIds(data);
     toast(ids.length?`Wird hochgeladen (${ids.length} Bilder/Audios) …`:'Wird gespeichert …');
-    for(const id of ids){const b=await store.get('m:'+id);if(!(b instanceof Blob))continue;
-      try{await sbFetch(`/storage/v1/object/${BUCKET}/${encPath(id)}`,{method:'POST',headers:{'Content-Type':b.type||'application/octet-stream','x-upsert':'false'},body:b})}
-      catch(e){if(!(e.status===409||e.status===400&&/exist|duplicate/i.test(e.message)))throw e}}
-    data.title=name;
-    const row={title:name,data,rounds:data.rounds,questions:filled,media_count:ids.length,updated_at:new Date().toISOString(),updated_by:(sbSess()||{}).email||null};
+    await upMedia(ids);
+    const row={kind:'abend',title:n,data,rounds:S.rounds,questions:qCount(S),teams:S.teams.length,media_count:ids.length,updated_at:new Date().toISOString(),updated_by:(sbSess()||{}).email||null};
     if(same)await sbFetch(`/rest/v1/question_sets?id=eq.${same.id}`,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
     else await sbFetch('/rest/v1/question_sets',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
-    toast(`«${name}» online gespeichert`)}
-  catch(e){sbFail(e)}}
-function askName(def){return new Promise(res=>{const d=$('dlg');$('dlgT').textContent='Online speichern';
-  $('dlgP').innerHTML='<label>Name des Fragensets<input id="nameIn" maxlength="120"></label>';$('nameIn').value=def;$('dlgNo').hidden=false;
-  const ok=()=>{const v=$('nameIn').value.trim();d.close();res(v||null)};
-  $('dlgOk').onclick=ok;$('nameIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};$('dlgNo').onclick=()=>{d.close();res(null)};d.onclose=()=>res(null);d.showModal();$('nameIn').select()})}
-async function cloudOpen(){
-  let list;try{list=await sbList()}catch(e){sbFail(e);return}
-  const d=$('cloudDlg');$('cloudInfo').textContent=list.length?`${list.length===1?'1 Fragenset':list.length+' Fragensets, neueste zuerst'}. Laden ersetzt die aktuellen Fragen, Teams und Punkte bleiben.`:'';
-  $('cloudList').innerHTML=list.length?list.map(x=>`<div class="ai" data-id="${esc(x.id)}"><div><b>${esc(x.title||'Ohne Titel')}</b><small>${x.rounds||'?'} Runden · ${x.questions||0} Fragen${x.media_count?` · ${x.media_count} Bilder/Audios`:''} · ${esc(dstr(Date.parse(x.updated_at)))}${x.updated_by?' · '+esc(x.updated_by):''}</small></div>
-    <div class="acts"><button class="pri" data-a="load">Laden</button><button class="ghost" data-a="del" aria-label="Online löschen">✕</button></div></div>`).join(''):'<div class="empty">Noch keine Fragen online gespeichert.</div>';
-  $('cloudList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=list.find(y=>y.id===b.closest('.ai').dataset.id);if(!x)return;
-    if(b.dataset.a==='load'){d.close();await cloudLoad(x)}
-    if(b.dataset.a==='del'){d.close();if(await ask('Online löschen?',`«${x.title}» wird für alle Hosts gelöscht. Das kann nicht rückgängig gemacht werden.`)){
-      try{await sbFetch(`/rest/v1/question_sets?id=eq.${x.id}`,{method:'DELETE',headers:{Prefer:'return=minimal'}});toast(`«${x.title}» gelöscht`)}catch(err){sbFail(err)}}cloudOpen()}};
-  $('cloudClose').onclick=()=>d.close();d.showModal()}
+    archiveCur();toast(`«${n}» online gespeichert`)}
+  catch(e){sbFail(e)}};
+/* ----- one «Laden»: online list plus file ----- */
+async function renderLoadList(){const el=$('loadOnline');
+  if(!sbReady()){el.innerHTML='';return}
+  if(!sbSess()){el.innerHTML='<div class="ai"><div><b>Online gespeicherte Abende</b><small>Mit dem Host-Login anmelden, um die Liste zu sehen.</small></div><div class="acts"><button class="pri" id="loadLogin">Anmelden</button></div></div>';
+    $('loadLogin').onclick=async()=>{if(await sbLoginDlg())renderLoadList()};return}
+  el.innerHTML='<div class="empty">Liste wird geladen …</div>';
+  let list;try{list=await sbList()}catch(e){el.innerHTML=`<div class="empty">${esc(e.message==='cancel'?'Nicht angemeldet.':e.message)}</div>`;return}
+  el.innerHTML=list.length?list.map(x=>`<div class="ai" data-id="${esc(x.id)}"><div><b>${esc(x.title||'Ohne Titel')}</b><small>${x.kind==='abend'?`${x.teams??0} Teams · `:'nur Fragen · '}${x.rounds||'?'} Runden · ${x.questions||0} Fragen${x.media_count?` · ${x.media_count} Bilder/Audios`:''} · ${esc(dstr(Date.parse(x.updated_at)))}${x.updated_by?' · '+esc(x.updated_by):''}</small></div>
+    <div class="acts"><button class="pri" data-a="load">Laden</button><button class="ghost" data-a="del" aria-label="Online löschen">✕</button></div></div>`).join(''):'<div class="empty">Noch nichts online gespeichert.</div>';
+  el.onclick=async e=>{const b=e.target.closest('button');if(!b||!b.dataset.a)return;const x=list.find(y=>y.id===b.closest('.ai').dataset.id);if(!x)return;
+    $('loadDlg').close();
+    if(b.dataset.a==='load')await cloudLoad(x);
+    if(b.dataset.a==='del'){if(await ask('Online löschen?',`«${x.title}» wird für alle Hosts gelöscht. Das kann nicht rückgängig gemacht werden.`)){
+      try{await sbFetch(`/rest/v1/question_sets?id=eq.${x.id}`,{method:'DELETE',headers:{Prefer:'return=minimal'}});toast(`«${x.title}» gelöscht`)}catch(err){sbFail(err)}}openLoad()}}}
+function openLoad(){$('loadDlg').showModal();renderLoadList()}
+$('loadClose').onclick=()=>$('loadDlg').close();
+$('loadFileIn').addEventListener('change',e=>{$('loadDlg').close();loadFile(e)});
 async function cloudLoad(x){
-  if(!await ask('Fragen übernehmen?',`«${x.title}» ersetzt die aktuellen Fragen. Teams und Punkte bleiben.`))return;
+  const whole=x.kind==='abend';
+  if(!await ask(whole?'Abend laden?':'Fragen übernehmen?',whole?`«${x.title}» wird geladen und ersetzt den aktuellen Abend. Hat er schon Punkte, wird er vorher im Archiv abgelegt.`:`«${x.title}» enthält nur Fragen. Sie ersetzen die aktuellen Fragen, Teams und Punkte bleiben.`))return;
   try{
     toast('Wird geladen …');
-    const r=await sbFetch(`/rest/v1/question_sets?id=eq.${x.id}&select=data`),[row]=await r.json();
-    if(!row||!row.data||row.data.kind!=='ktq-fragen')throw new SbErr('Dieses Fragenset ist leer oder beschädigt.',0);
-    const data=row.data,ids=mediaIds(data);let miss=0;
-    for(const id of ids){if(!/^m[\w]+$/.test(id))continue;if(await store.get('m:'+id) instanceof Blob)continue;
-      try{const m=await sbFetch(`/storage/v1/object/authenticated/${BUCKET}/${encPath(id)}`);await store.set('m:'+id,await m.blob());MEDP.delete(id);MED.delete(id)}catch(e){if(e.message==='cancel')throw e;miss++}}
-    S.rounds=data.rounds||S.rounds;S.q=data.q||S.q;S.qs=Array.isArray(data.qs)?data.qs:[];S.tbs=data.tbs||[];S.tbi=0;S.tbv={};S.mod.questions=true;
-    if(!S.title&&data.title)S.title=data.title;
-    S=norm(S);renderAll();changed();
+    const r=await sbFetch(`/rest/v1/question_sets?id=eq.${x.id}&select=data`),[row]=await r.json(),data=row&&row.data;
+    if(!data||(whole?!Array.isArray(data.teams):data.kind!=='ktq-fragen'))throw new SbErr('Dieser Eintrag ist leer oder beschädigt.',0);
+    const miss=await downMedia(mediaIds(data));
+    if(whole){archiveCur();useState(data)}
+    else{S.rounds=data.rounds||S.rounds;S.q=data.q||S.q;S.qs=Array.isArray(data.qs)?data.qs:[];S.tbs=data.tbs||[];S.tbi=0;S.tbv={};S.mod.questions=true;if(!S.title&&data.title)S.title=data.title;S=norm(S);renderAll();changed()}
     if(miss)ask('Teilweise geladen',`${miss} Bilder/Audios konnten nicht geladen werden.`,true);else toast(`«${x.title}» geladen`)}
   catch(e){sbFail(e)}}
 function renderSb(){if(!$('sbUrl'))return;const c=sbCfg(),x=sbSess();
@@ -958,7 +973,7 @@ const sbSaveCfg=()=>{localStorage.setItem(SBK,JSON.stringify({url:$('sbUrl').val
 $('sbUrl').onchange=sbSaveCfg;$('sbKey').onchange=sbSaveCfg;
 $('sbLoginB').onclick=async()=>{sbSaveCfg();const c=sbCfg();if(!c.url||!c.key){ask('Online-Speicher','Zuerst Projekt-URL und Schlüssel eintragen.',true);return}if(await sbLoginDlg())toast('Angemeldet')};
 $('sbLogoutB').onclick=()=>{sbSetSess(null);toast('Abgemeldet')};
-$('cloudSave').onclick=cloudSave;$('cloudOpen').onclick=cloudOpen;
+$('saveB').onclick=openSave;$('loadB').onclick=openLoad;
 renderSb();
 
 /* ----- boot ----- */

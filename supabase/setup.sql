@@ -1,18 +1,23 @@
--- Kult-Turm Quiz: Online-Speicher für Fragensets
+-- Kult-Turm Quiz: Online-Speicher für ganze Abende (und ältere Fragensets)
 -- Im Supabase-Dashboard unter «SQL Editor» einfügen und mit «Run» ausführen.
 -- Zugriff nur für angemeldete Benutzer (das gemeinsame Host-Login).
 
--- 1) Tabelle für die Fragensets
+-- 1) Tabelle für die gespeicherten Abende (kind 'abend') und älteren Fragensets (kind 'fragen')
 create table if not exists public.question_sets (
   id          uuid primary key default gen_random_uuid(),
+  kind        text not null default 'fragen',
   title       text not null,
   data        jsonb not null,
   rounds      int,
   questions   int,
+  teams       int,
   media_count int,
   updated_at  timestamptz not null default now(),
   updated_by  text
 );
+
+alter table public.question_sets add column if not exists kind text not null default 'fragen';
+alter table public.question_sets add column if not exists teams int;
 
 alter table public.question_sets enable row level security;
 
