@@ -9,8 +9,8 @@ Software für den Quizabend im Kult-Turm. Damit erfasst du Teams, Fragen und Pun
 | Bereich | Wofür |
 |---|---|
 | **Teams & Punkte** | Teamnamen und Punkte pro Runde, mit Vorschau der Rangliste |
-| **Fragen** | Fragen und Antworten pro Runde. Optional mit Rundenname, Auswahlantworten (A–D), Bild und Notiz für dich |
-| **Show** | Steuerung des Beamers: aktuelle und nächste Folie, Antwort für dich, Punkteingabe, Timer, Pause |
+| **Fragen** | Fragen und Antworten pro Runde. Optional mit Bild, Audio, Auswahlantworten (A–D) und Notiz für dich, dazu die Stechfrage |
+| **Show** | Steuerung des Beamers: aktuelle und nächste Folie, Antwort für dich, Punkteingabe, Audio-Player, Pause |
 | **Einstellungen & Archiv** | Titel, Runden, Fragen pro Runde, Begrüssungstext, Module ein/aus, frühere Abende |
 
 ## Fragen-Modul ein- oder ausschalten
@@ -21,9 +21,21 @@ Unter **Einstellungen** gibt es zwei Schalter:
 
 ## Ablauf der Show
 
-Begrüssung → **pro Runde:** Rundenstart → Fragen 1–8 → «Antworten abgeben» → Auflösung 1–8 → Zwischenstand → **Finale:** Rangliste ab Platz 4 → Bronze → Silber → Gold mit Konfetti.
+Begrüssung → **pro Runde:** Rundenstart → Fragen 1–8 → «Antworten abgeben» → Auflösung 1–8 → Zwischenstand → (**Stechfrage**, nur bei Gleichstand) → **Finale:** Rangliste ab Platz 4 → Bronze → Silber → Gold mit Konfetti.
 
-Bei Gleichstand teilen sich die Teams den Platz. Ein Podestplatz, den es dadurch nicht gibt, wird übersprungen.
+## Bilder- und Musikrunden
+
+- Jede Frage kann ein **Bild** und/oder ein **Audio** haben (Bild: JPG/PNG/GIF/WebP, Audio: MP3/M4A/WAV/OGG).
+- Eine Frage **nur mit Bild** (ohne Fragetext) zeigt das Bild gross auf der ganzen Folie.
+- Eine Frage **nur mit Audio** zeigt «Musikstück 3» mit einer Equalizer-Animation, die sich bewegt, solange die Musik läuft.
+- **Mehrere Bilder/Audios hochladen:** Alle Dateien einer Runde auf einmal wählen. Sie werden nach Dateiname sortiert und den Fragen 1, 2, 3 … zugeordnet. Tipp: Dateien so benennen: `01_…`, `02_…`.
+- Die Musik spielt auf dem Laptop. Im Bereich «Show» erscheint dafür ein Player, oder du drückst **A**. Der Ton kommt aus dem Laptop bzw. der angeschlossenen Anlage.
+
+## Stechfrage
+
+Unter «Fragen» → «Stechfrage» erfasst du eine Schätzfrage mit einer Zahl als Antwort. Die Show zeigt sie **nur**, wenn nach der letzten Runde Teams auf den Plätzen 1–3 punktgleich sind. Du trägst die Schätzungen der betroffenen Teams im Bereich «Show» ein. Die Auflösung zeigt, wer am nächsten liegt, und das Finale berücksichtigt das automatisch.
+
+Wenn es danach immer noch unentschieden ist, teilen sich die Teams den Platz. Ein Podestplatz, den es dadurch nicht gibt, wird übersprungen.
 
 ## Vorbereitung zuhause
 
@@ -39,13 +51,13 @@ Bei Gleichstand teilen sich die Teams den Platz. Ein Podestplatz, den es dadurch
 5. Bildschirm einrichten:
    - **Erweitert** (empfohlen): Klicke auf **«Beamer öffnen»**, zieh das neue Fenster auf den Beamer und doppelklicke dort für Vollbild. Auf dem Laptop siehst du die Moderatoren-Ansicht mit Antworten und der nächsten Folie.
    - **Gespiegelt**: Wähle im Bereich «Show» **«Vollbild hier»**. Die Antworten hast du dann auf Papier.
-6. Steuerung: **→ / Leertaste** weiter, **←** zurück, **P** Pause, **T** Timer. Ein Presenter-Clicker funktioniert auch.
+6. Steuerung: **→ / Leertaste** weiter, **←** zurück, **P** Pause, **A** Audio abspielen/stoppen. Ein Presenter-Clicker funktioniert auch.
 7. Punkte trägst du direkt im Bereich «Show» ein, er zeigt immer die aktuelle Runde. Danach mit «Weiter» den Zwischenstand zeigen.
 8. Am Schluss klickst du auf **«Abend speichern»** und gibst die Datei dem nächsten Host.
 
 ## Wo die Daten gespeichert sind
 
-Alles wird automatisch im Browser dieses Laptops gespeichert, auch Bilder, und überlebt einen Neustart. Andere Geräte sehen es nicht, darum gibst du den Stand als Datei weiter:
+Alles wird automatisch im Browser dieses Laptops gespeichert, auch Bilder und Musik, und überlebt einen Neustart. Bilder und Musik stecken auch in den gespeicherten Dateien. Eine Musikrunde kann die Datei darum einige MB gross machen. Andere Geräte sehen es nicht, darum gibst du den Stand als Datei weiter:
 - **Abend-Datei:** alles (Teams, Punkte, Fragen)
 - **Fragen-Datei:** nur die Fragen
 
