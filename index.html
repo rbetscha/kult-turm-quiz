@@ -193,8 +193,10 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 .sv .tr{height:5.6cqh;border-radius:1cqh;background:#2a222e;overflow:hidden}
 .sv .sg{display:flex;height:100%}
 .sv .sg i{font-style:normal;display:flex;align-items:center;justify-content:center;color:#141016;font-weight:800;font-size:2.6cqh;overflow:hidden;border-inline-end:.35cqh solid var(--stage)}
-.sv .sg i.tbb{flex:none;min-width:7cqh;padding:0 .8cqh;background:repeating-linear-gradient(135deg,#ffd75e 0 1cqh,#f5b400 1cqh 2cqh)}
+.sv .sg i{flex:none}
+.sv .sg i.tbb{min-width:.8cqh;background:#ffd75e}
 .sv .lg i.tbb{background:#ffd75e}
+.sv .tt{position:relative}.sv .tbn{position:absolute;right:0;top:100%;font-family:Inter,system-ui,sans-serif;font-size:1.7cqh;font-weight:700;color:#ffd75e;white-space:nowrap}
 .sv .tt{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:5cqh;text-align:end}
 .sv .br.first .rk,.sv .br.first .nm,.sv .br.first .tt{color:var(--r2)}
 .sv .lg{display:flex;flex-wrap:wrap;gap:1cqh 3cqw;font-size:2.4cqh;color:#a79fae;margin-top:2.5cqh}
@@ -470,9 +472,9 @@ const pic=u=>`<div class="ph"><img class="bg" src="${esc(u)}" alt="" aria-hidden
 function eq(on,small){let h='';for(let j=0;j<9;j++)h+=`<i style="--h:${[.35,.6,.45,.8,.5,.7,.4,.65,.3][j]}"></i>`;return `<div class="eq${on?' on':''}${small?' s':''}">${h}</div>`}
 
 function chart(upTo,tb){
-  const d=ranked(upTo,!!tb),win=tb?tbWin():new Set(),max=Math.max(S.rounds*S.q*.5,...d.map(x=>x.sum),1);
+  const d=ranked(upTo,!!tb),win=tb?tbWin():new Set(),bon=x=>win.has(x.t.id)?TBB:0,max=Math.max(S.rounds*S.q*.5,...d.map(x=>x.sum+bon(x)),1);
   return `<div class="cht">${d.map((x,j)=>`<div class="br${x.rank===1&&x.sum>0?' first':''}"><b class="rk">${x.rank}.</b><span class="nm">${esc(x.t.name)}</span><span class="tr"><span class="sg" style="--d:${j*90}ms">${
-    Array.from({length:upTo},(_,r)=>{const p=x.t.pts[r]||0;return p?`<i style="width:${p/max*100}%;background:var(--r${r+1})">${p}</i>`:''}).join('')}${win.has(x.t.id)?`<i class="tbb">+${fmtP(TBB)}</i>`:''}</span></span><b class="tt">${fmtP(x.sum+(win.has(x.t.id)?TBB:0))}</b></div>`).join('')}</div>
+    Array.from({length:upTo},(_,r)=>{const p=x.t.pts[r]||0;return p?`<i style="width:${p/max*100}%;background:var(--r${r+1})">${p}</i>`:''}).join('')}${win.has(x.t.id)?`<i class="tbb" style="width:${TBB/max*100}%" title="Schätzfrage +${fmtP(TBB)}"></i>`:''}</span></span><b class="tt">${fmtP(x.sum+bon(x))}${bon(x)?`<small class="tbn">inkl. +${fmtP(TBB)}</small>`:''}</b></div>`).join('')}</div>
     <div class="lg">${Array.from({length:upTo},(_,r)=>`<span><i style="background:var(--r${r+1})"></i>Runde ${r+1}</span>`).join('')}${win.size?`<span><i class="tbb"></i>Schätzfrage gewonnen (+${fmtP(TBB)})</span>`:''}</div>`}
 
 function svHTML(sl){
