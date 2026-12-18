@@ -452,6 +452,7 @@ function slides(){
   if(tied().length){L.push({k:'t',step:0,id:'t0',g:'Stechfrage',label:'Stechfrage'});L.push({k:'t',step:1,id:'t1',g:'Stechfrage',label:'Stechfrage: Auflösung'})}
   const rk=ranked(R,true);
   ['Finale: Rangliste ab Platz 4','Finale: 3. Platz','Finale: 2. Platz','Finale: Sieger'].forEach((l,step)=>{if(step&&step<3&&!rk.some(x=>x.rank===4-step))return;L.push({k:'f',step,id:'f'+step,g:'Finale',label:l})});
+  L.push({k:'e',id:'e',g:'Finale',label:'Schlussstand'});
   return L;
 }
 const curIdx=L=>Math.max(0,L.findIndex(s=>s.id===S.cur));
@@ -462,8 +463,8 @@ const picQ=u=>`<div class="pw"><img src="${esc(u)}" alt=""></div>`;
 const pic=u=>`<div class="ph"><img class="bg" src="${esc(u)}" alt="" aria-hidden="true"><img class="fg" src="${esc(u)}" alt=""></div>`;
 function eq(on,small){let h='';for(let j=0;j<9;j++)h+=`<i style="--h:${[.35,.6,.45,.8,.5,.7,.4,.65,.3][j]}"></i>`;return `<div class="eq${on?' on':''}${small?' s':''}">${h}</div>`}
 
-function chart(upTo){
-  const d=ranked(upTo,false),max=Math.max(S.rounds*S.q*.5,...d.map(x=>x.sum),1);
+function chart(upTo,tb){
+  const d=ranked(upTo,!!tb),max=Math.max(S.rounds*S.q*.5,...d.map(x=>x.sum),1);
   return `<div class="cht">${d.map((x,j)=>`<div class="br${x.rank===1&&x.sum>0?' first':''}"><b class="rk">${x.rank}.</b><span class="nm">${esc(x.t.name)}</span><span class="tr"><span class="sg" style="--d:${j*90}ms">${
     Array.from({length:upTo},(_,r)=>{const p=x.t.pts[r]||0;return p?`<i style="width:${p/max*100}%;background:var(--r${r+1})">${p}</i>`:''}).join('')}</span></span><b class="tt">${x.sum}</b></div>`).join('')}</div>
     <div class="lg">${Array.from({length:upTo},(_,r)=>`<span><i style="background:var(--r${r+1})"></i>Runde ${r+1}</span>`).join('')}</div>`}
@@ -498,6 +499,7 @@ function svHTML(sl){
       return `<div class="tile" ${st}>${no}${t||`<p style="color:#a79fae">Frage ${i+1}</p>`}</div>`}).join('');
     return `<div class="in" style="--c:var(--r${sl.r+1})">${head(sl.r,'Übersicht · danach Antwortblätter abgeben')}<div class="ov${Array.from({length:Q},(_,i)=>qd(sl.r,i)).some(d=>d.img&&murl(d.img))?' pics':''}" style="--cols:${cols};--fs:${fs}cqh">${tiles}</div></div>`}
   case 's':return `<div class="in stand">${kick}<h1>Zwischenstand nach Runde ${sl.r+1}</h1>${chart(sl.r+1)}</div>`;
+  case 'e':return `<div class="in stand">${kick}<h1>Schlussstand</h1>${chart(S.rounds,true)}</div>`;
   case 't':{
     const tt=tied(),names=`<div class="vs">${tt.map(x=>`<span>${esc(x.t.name)} · ${x.sum}</span>`).join('')}</div>`,tq=tbq(),iu=murl(tq.img);
     if(!sl.step){const q=`<p class="qq">${tq.t?esc(tq.t):'Der Quizmaster liest die Frage vor.'}</p><p class="sm">Schätzt so genau wie möglich – wer am nächsten liegt, gewinnt.</p>`;
