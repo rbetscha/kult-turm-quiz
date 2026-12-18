@@ -36,7 +36,7 @@ Die **Übersicht** zeigt am Ende jeder Runde alle Fragen als Kacheln: Text, Bild
 
 ## Stechfrage
 
-Unter «Fragen» → «Stechfrage» erfasst du eine oder mehrere Schätzfragen mit einer Zahl als Antwort («+ Schätzfrage»). Gibt es nach der ersten Schätzfrage wieder Gleichstand, wählst du in der Show die nächste aus. Die Show zeigt sie **nur**, wenn nach der letzten Runde Teams auf den Plätzen 1–3 punktgleich sind. Du trägst die Schätzungen der betroffenen Teams im Bereich «Show» ein. Die Auflösung zeigt, wer am nächsten liegt, und das Finale berücksichtigt das automatisch.
+Unter «Fragen» → «Stechfrage» erfasst du eine oder mehrere Schätzfragen mit einer Zahl als Antwort («+ Schätzfrage»). Gibt es nach der ersten Schätzfrage wieder Gleichstand, wählst du in der Show die nächste aus. Die Show zeigt sie **nur einmal, nach der letzten Runde**, und nur, wenn dann Teams auf den Plätzen 1–3 punktgleich sind (sobald die Punkte der letzten Runde für alle Teams eingetragen sind). Sonst geht es direkt zur Siegerehrung. Du trägst die Schätzungen der betroffenen Teams im Bereich «Show» ein. Die Auflösung zeigt, wer am nächsten liegt, und das Finale berücksichtigt das automatisch.
 
 Wenn es danach immer noch unentschieden ist, teilen sich die Teams den Platz. Ein Podestplatz, den es dadurch nicht gibt, wird übersprungen.
 

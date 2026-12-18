@@ -276,7 +276,7 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
     </section>
     <section>
       <h2>Stechfrage / Schätzfragen</h2>
-      <p class="sub">Erscheint in der Show nur, wenn am Schluss Teams auf den Plätzen 1–3 punktgleich sind: nach der letzten Runde, vor der Siegerehrung. Am besten Schätzfragen mit Zahl als Antwort. Wer am nächsten liegt, gewinnt. Mehrere erfassen, falls es nach der ersten noch unentschieden ist.</p>
+      <p class="sub">Kommt nur ein einziges Mal: nach der letzten Runde, vor der Siegerehrung, und nur, wenn dann Teams auf den Plätzen 1–3 punktgleich sind. Sonst wird sie übersprungen. Am besten Schätzfragen mit Zahl als Antwort. Wer am nächsten liegt, gewinnt. Mehrere erfassen, falls es nach der ersten noch unentschieden ist.</p>
       <div id="tbList"></div>
       <div class="row"><button id="tbAdd">+ Schätzfrage</button></div>
     </section>
@@ -395,7 +395,7 @@ function ranked(upTo,tb){
   a.sort((x,y)=>y.sum-x.sum||(tb&&dd(x)!==dd(y)?dd(x)-dd(y):0)||x.t.name.localeCompare(y.t.name));
   let rank=0,prev=null;a.forEach((x,i)=>{const k=x.sum+'|'+(tb?dd(x):'');if(k!==prev){rank=i+1;prev=k}x.rank=rank});return a}
 /* teams that are level on points somewhere on the podium after the last round */
-function tied(){const r=ranked(S.rounds,false),out=[];r.forEach(x=>{if(x.rank<=3&&r.filter(y=>y.rank===x.rank).length>1&&x.sum>0)out.push(x)});return out}
+function tied(){if(!S.teams.length||S.teams.some(t=>t.pts[S.rounds-1]==null))return [];const r=ranked(S.rounds,false),out=[];r.forEach(x=>{if(x.rank<=3&&r.filter(y=>y.rank===x.rank).length>1&&x.sum>0)out.push(x)});return out}
 const qd=(r,i)=>(S.qs[r]&&S.qs[r][i])||{};
 
 /* ---------- the show: a list of slides built from the settings ---------- */
