@@ -237,7 +237,7 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
     <div><h1>Kult-Turm <span>Quiz</span></h1><p id="meta"></p></div>
     <div class="acts">
       <button id="save">Abend speichern</button>
-      <label class="fbtn dark"><input type="file" id="openFile" accept=".json,application/json"><span>Laden</span></label>
+      <label class="fbtn dark"><input type="file" id="openFile" accept=".json,application/json,.docx"><span>Laden</span></label>
       <button class="pri" id="openBeamer">Beamer öffnen</button>
     </div>
   </div>
@@ -269,19 +269,16 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
   <div class="tab" data-tab="fragen">
     <section id="qSec">
       <div class="lbl"><h2>Fragen</h2>
-        <div class="acts"><button id="saveQ">Fragen speichern</button><label class="fbtn"><input type="file" id="openQ" accept=".json,application/json"><span>Fragen laden</span></label></div></div>
+        <div class="acts"><label class="fbtn"><input type="file" id="openDocx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><span>Word-Datei importieren</span></label><button id="saveQ">Fragen speichern</button><label class="fbtn"><input type="file" id="openQ" accept=".json,application/json,.docx"><span>Fragen laden</span></label></div></div>
       <p class="sub">Pro Frage Text, Antwort und optional ein Bild oder ein Audio. Eine Frage nur mit Bild zeigt das Bild gross. Eine Frage nur mit Audio zeigt eine Musik-Animation. Zuhause vorbereiten, mit «Fragen speichern» als Datei mitnehmen und am Abend laden.</p>
       <p class="note" id="qOff" hidden>«Fragen am Beamer zeigen» ist ausgeschaltet (Einstellungen). Die Fragen werden vorgelesen. Die Stechfrage unten funktioniert trotzdem.</p>
       <div id="qWrap"><div class="rtabs" id="rtabs"></div><div id="qed"></div></div>
     </section>
     <section>
-      <h2>Stechfrage</h2>
-      <p class="sub">Erscheint in der Show nur, wenn am Schluss Teams auf den Plätzen 1–3 punktgleich sind: nach der letzten Runde, vor der Siegerehrung. Am besten eine Schätzfrage mit Zahl als Antwort. Wer am nächsten liegt, gewinnt.</p>
-      <div class="qf">
-        <label>Stechfrage<textarea id="tbT" rows="2" placeholder="z. B. Wie viele Stufen hat der Kult-Turm?"></textarea></label>
-        <label>Antwort (Zahl)<input id="tbA" inputmode="decimal" placeholder="z. B. 128"></label>
-        <div class="media" id="tbMedia"></div>
-      </div>
+      <h2>Stechfrage / Schätzfragen</h2>
+      <p class="sub">Erscheint in der Show nur, wenn am Schluss Teams auf den Plätzen 1–3 punktgleich sind: nach der letzten Runde, vor der Siegerehrung. Am besten Schätzfragen mit Zahl als Antwort. Wer am nächsten liegt, gewinnt. Mehrere erfassen, falls es nach der ersten noch unentschieden ist.</p>
+      <div id="tbList"></div>
+      <div class="row"><button id="tbAdd">+ Schätzfrage</button></div>
     </section>
   </div>
 
@@ -324,7 +321,8 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
       </div>
       <label style="margin-top:14px">Begrüssungstext auf dem Beamer (optional)<textarea id="cfgWelcome" rows="2" placeholder="z. B. Handys weg – viel Spass!"></textarea></label>
       <label class="chk"><input type="checkbox" id="modQ"><span>Fragen am Beamer zeigen<small>Aus: Du liest die Fragen vor. Die Show zeigt nur Rundenstart, Antworten abgeben, Zwischenstand und Finale.</small></span></label>
-      <label class="chk"><input type="checkbox" id="modA"><span>Auflösung nach jeder Runde zeigen<small>Nach der Abgabe die Fragen mit den richtigen Antworten nochmals durchgehen.</small></span></label>
+      <label class="chk"><input type="checkbox" id="modA"><span>Auflösung nach jeder Runde zeigen<small>Nach der Abgabe die Fragen nochmals einzeln durchgehen. Du liest die Antworten vor, sie stehen auf dem Laptop.</small></span></label>
+      <label class="chk"><input type="checkbox" id="modS"><span>Richtige Antwort auch auf dem Beamer einblenden<small>Normalerweise aus: Die Antworten werden mündlich vorgelesen.</small></span></label>
       <div class="row"><button id="newNight">Abend abschliessen &amp; neuen starten</button></div>
     </section>
     <section>
@@ -367,20 +365,21 @@ async function putMedia(blob){const id='m'+Date.now().toString(36)+uid();await s
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
 const okData=s=>typeof s==='string'&&/^data:(image|audio)\/[\w.+-]+;base64,/.test(s);
 const dataToBlob=async s=>(await fetch(s)).blob();
-const mediaIds=x=>{const ids=new Set();(x.qs||[]).forEach(r=>(r||[]).forEach(d=>{if(d){d.img&&ids.add(d.img);d.aud&&ids.add(d.aud)}}));if(x.tb&&x.tb.img)ids.add(x.tb.img);return[...ids].filter(i=>typeof i==='string'&&!i.startsWith('data:'))};
+const mediaIds=x=>{const ids=new Set();(x.qs||[]).forEach(r=>(r||[]).forEach(d=>{if(d){d.img&&ids.add(d.img);d.aud&&ids.add(d.aud)}}));[x.tb,...(x.tbs||[])].forEach(d=>d&&d.img&&ids.add(d.img));return[...ids].filter(i=>typeof i==='string'&&!i.startsWith('data:'))};
 async function packMedia(x){const out=clone(x),m={};for(const id of mediaIds(x)){const b=await store.get('m:'+id);if(b instanceof Blob){const d=await blobToData(b);if(d)m[id]=d}}out.media=m;return out}
 async function unpackMedia(x){
   const m=x.media&&typeof x.media==='object'?x.media:{};delete x.media;
   for(const[id,d]of Object.entries(m))if(/^m[\w]+$/.test(id)&&okData(d)){await store.set('m:'+id,await dataToBlob(d));MEDP.delete(id);MED.delete(id)}
   const fix=async(o,f)=>{if(o&&okData(o[f]))o[f]=await putMedia(await dataToBlob(o[f]));else if(o&&o[f]&&!/^m[\w]+$/.test(o[f]))delete o[f]};
   for(const r of x.qs||[])for(const d of r||[]){await fix(d,'img');await fix(d,'aud')}
-  if(x.tb)await fix(x.tb,'img');return x;
+  for(const d of [x.tb,...(Array.isArray(x.tbs)?x.tbs:[])])if(d)await fix(d,'img');return x;
 }
 
 function norm(x){x=x||{};x.v=3;x.nid=x.nid||uid();x.title=x.title||'';x.rounds=x.rounds||6;x.q=x.q||8;
   x.teams=Array.isArray(x.teams)?x.teams:[];x.teams.forEach(t=>{t.id=t.id||uid();t.pts=Array.isArray(t.pts)?t.pts:[]});
   x.mod=Object.assign({questions:true,answers:true},x.mod);x.qs=Array.isArray(x.qs)?x.qs:[];
-  x.tb=Object.assign({t:'',a:''},x.tb);x.tbv=x.tbv&&typeof x.tbv==='object'?x.tbv:{};
+  x.tbs=(Array.isArray(x.tbs)?x.tbs:x.tb?[x.tb]:[]).filter(d=>d&&typeof d==='object').map(d=>Object.assign({t:'',a:''},d));if(!x.tbs.length)x.tbs=[{t:'',a:''}];delete x.tb;
+  x.tbi=Math.min(Math.max(0,x.tbi|0),x.tbs.length-1);x.tbv=x.tbv&&typeof x.tbv==='object'?x.tbv:{};x.mod=Object.assign({showAns:false},x.mod);
   x.cur=x.cur||'w';x.welcome=x.welcome||'';return x}
 const blank=()=>norm({teams:['Team 1','Team 2','Team 3','Team 4','Team 5','Team 6'].map(nm=>({name:nm}))});
 let S=blank(),ARCH=[],V={pause:false,play:null};
@@ -388,7 +387,8 @@ let S=blank(),ARCH=[],V={pause:false,play:null};
 /* ---------- scoring ---------- */
 const total=(t,upTo)=>t.pts.slice(0,upTo).reduce((a,b)=>a+(b||0),0);
 const lastRound=()=>{let r=0;S.teams.forEach(t=>t.pts.forEach((p,i)=>{if(p!=null&&i<S.rounds)r=Math.max(r,i+1)}));return r};
-const tbDist=t=>{const a=num(S.tb.a),v=num(S.tbv[t.id]);return a==null||v==null?null:Math.abs(v-a)};
+const tbq=()=>S.tbs[S.tbi]||{t:'',a:''};
+const tbDist=t=>{const a=num(tbq().a),v=num(S.tbv[t.id]);return a==null||v==null?null:Math.abs(v-a)};
 function ranked(upTo,tb){
   const a=S.teams.map(t=>({t,sum:total(t,upTo),d:tb?tbDist(t):null}));
   const dd=x=>x.d==null?Infinity:x.d;
@@ -434,7 +434,7 @@ function svHTML(sl){
   case 'r':return `<div class="in rnd" style="--c:var(--r${sl.r+1})">${kick}<h1>Runde ${sl.r+1}</h1><p class="sm">${S.mod.questions?S.q+' Fragen':''}</p></div>`;
   case 'q':case 'a':{
     const d=qd(sl.r,sl.i),A=sl.k==='a',ch=String(d.c||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,8);
-    const an=String(d.a||'').trim().toLowerCase(),hit=A?ch.findIndex((c,j)=>c.toLowerCase()===an||LET[j].toLowerCase()===an||(LET[j]+')').toLowerCase()===an):-1;
+    const showA=A&&S.mod.showAns,an=String(d.a||'').trim().toLowerCase(),hit=showA?ch.findIndex((c,j)=>c.toLowerCase()===an||LET[j].toLowerCase()===an||(LET[j]+')').toLowerCase()===an):-1;
     const iu=murl(d.img),hasAud=!!d.aud,playing=V.play===sl.id.replace(/^a/,'q')||V.play===sl.id;
     const len=String(d.t||'').length+(ch.length?60:0)+(iu||hasAud?60:0),fs=len<70?8:len<140?6.2:len<240?4.8:3.8;
     const choices=ch.length?`<ol class="ch">${ch.map((c,j)=>`<li class="${j===hit?'hit':hit>=0?'dim':''}"><b>${LET[j]}</b>${esc(c)}</li>`).join('')}</ol>`:'';
@@ -446,7 +446,7 @@ function svHTML(sl){
     else if(hasAud)body=`<div class="qb two">${eq(playing)}<div>${text}${choices}</div></div>`;
     else if(d.img)body=`<div class="qb"><p class="qbig">Bild ${sl.i+1}</p></div>`;
     else body=`<div class="qb"><div>${text||`<p class="qbig">Frage ${sl.i+1}</p>`}${choices}</div></div>`;
-    return `<div class="in" style="--c:var(--r${sl.r+1})">${head(sl.r,`${A?'Auflösung · ':''}Frage ${sl.i+1} / ${S.q}`)}${body}${A?`<div class="ans"><span>Antwort</span>${esc(d.a||'–')}</div>`:''}</div>`}
+    return `<div class="in" style="--c:var(--r${sl.r+1})">${head(sl.r,`${A?'Auflösung · ':''}Frage ${sl.i+1} / ${S.q}`)}${body}${showA?`<div class="ans"><span>Antwort</span>${esc(d.a||'–')}</div>`:''}</div>`}
   case 'c':{
     if(!S.mod.questions)return `<div class="in col" style="--c:var(--r${sl.r+1})">${head(sl.r,'')}<div class="qb"><div><p class="qbig">Ende Runde ${sl.r+1}</p><p class="lead">Bitte Antwortblätter abgeben.</p></div></div></div>`;
     const Q=S.q,cols=Q<=3?Q:Q<=8?4:Q<=10?5:6,rows=Math.ceil(Q/cols),fs=rows<=1?3.6:rows===2?2.9:rows===3?2.2:1.8;
@@ -457,11 +457,11 @@ function svHTML(sl){
     return `<div class="in" style="--c:var(--r${sl.r+1})">${head(sl.r,'Übersicht · danach Antwortblätter abgeben')}<div class="ov" style="--cols:${cols};--fs:${fs}cqh">${tiles}</div></div>`}
   case 's':return `<div class="in stand">${kick}<h1>Zwischenstand nach Runde ${sl.r+1}</h1>${chart(sl.r+1)}</div>`;
   case 't':{
-    const tt=tied(),names=`<div class="vs">${tt.map(x=>`<span>${esc(x.t.name)} · ${x.sum}</span>`).join('')}</div>`,iu=murl(S.tb.img);
-    if(!sl.step){const q=`<p class="qq">${S.tb.t?esc(S.tb.t):'Der Quizmaster liest die Frage vor.'}</p><p class="sm">Schätzt so genau wie möglich – wer am nächsten liegt, gewinnt.</p>`;
+    const tt=tied(),names=`<div class="vs">${tt.map(x=>`<span>${esc(x.t.name)} · ${x.sum}</span>`).join('')}</div>`,tq=tbq(),iu=murl(tq.img);
+    if(!sl.step){const q=`<p class="qq">${tq.t?esc(tq.t):'Der Quizmaster liest die Frage vor.'}</p><p class="sm">Schätzt so genau wie möglich – wer am nächsten liegt, gewinnt.</p>`;
       return `<div class="in tb">${kick}<h1 class="h2">Stechfrage bei Gleichstand</h1>${names}${iu?`<div class="wimg"><img src="${esc(iu)}" alt=""><div>${q}</div></div>`:q}</div>`}
     const rows=[...tt].sort((x,y)=>(tbDist(x.t)??Infinity)-(tbDist(y.t)??Infinity)),best=tbDist(rows[0].t);
-    return `<div class="in tb fin">${kick}<h1 class="h2">Stechfrage: Auflösung</h1><div class="tba">${esc(S.tb.a||'?')}</div>
+    return `<div class="in tb fin">${kick}<h1 class="h2">Stechfrage: Auflösung</h1><div class="tba">${esc(tbq().a||'?')}</div>
       <div class="tbr">${rows.map((x,j)=>{const dv=tbDist(x.t),w=dv!=null&&dv===best;return `<span class="${w?'win':''}" style="text-align:start;animation-delay:${j*.25}s">${esc(x.t.name)}</span><span class="g${w?' win':''}" style="animation-delay:${j*.25}s">${esc(S.tbv[x.t.id]??'–')}</span><span class="d" style="animation-delay:${j*.25}s">${dv==null?'':dv===0?'genau!':'± '+(+dv.toFixed(2))}</span>`}).join('')}</div>${rows.filter(x=>tbDist(x.t)!=null&&tbDist(x.t)===best).length>1?'<p class="sm">Immer noch Gleichstand – nochmals eine Schätzfrage vorlesen und die Schätzungen ändern.</p>':''}</div>`}
   case 'f':{
     const d=ranked(S.rounds,true),st=sl.step,rest=d.filter(x=>x.rank>3);
@@ -574,13 +574,14 @@ function renderNotes(){
   if(sl.r!=null){
     h+=`<div class="notes"><b>Punkte Runde ${sl.r+1} (max. ${S.q})</b><div class="pts">${S.teams.map(t=>`<span>${esc(t.name)}</span><input class="sc${(t.pts[sl.r]??0)>S.q?' bad':''}" id="sp-${t.id}" data-t="${t.id}" data-r="${sl.r}" type="number" min="0" max="${S.q}" inputmode="numeric" value="${t.pts[sl.r]??''}" aria-label="${esc(t.name)} Runde ${sl.r+1}"><em id="ss-${t.id}">${total(t,sl.r+1)}</em>`).join('')}</div></div>`}
   if(sl.k==='t'){const tt=tied();
-    h+=`<div class="notes"><div><b>Antwort</b><div class="ans">${esc(S.tb.a||'– (unter «Fragen» erfassen)')}</div></div><b>Schätzungen der Teams</b><div class="pts">${tt.map(x=>`<span>${esc(x.t.name)}</span><input id="tbv-${x.t.id}" data-tbv="${x.t.id}" inputmode="decimal" value="${esc(S.tbv[x.t.id]??'')}" aria-label="Schätzung ${esc(x.t.name)}"><em id="tbd-${x.t.id}"></em>`).join('')}</div><div>Wer am nächsten liegt, kommt im Finale vor die anderen.</div></div>`}
+    h+=`<div class="notes"><div><b>Antwort</b><div class="ans">${esc(tbq().a||'– (unter «Fragen» erfassen)')}</div></div>${S.tbs.length>1?`<label>Schätzfrage (bei erneutem Gleichstand die nächste wählen)<select id="tbSel">${S.tbs.map((d,j)=>`<option value="${j}"${j===S.tbi?' selected':''}>${j+1}: ${esc(String(d.t||'').slice(0,60)||'(leer)')}</option>`).join('')}</select></label>`:''}<b>Schätzungen der Teams</b><div class="pts">${tt.map(x=>`<span>${esc(x.t.name)}</span><input id="tbv-${x.t.id}" data-tbv="${x.t.id}" inputmode="decimal" value="${esc(S.tbv[x.t.id]??'')}" aria-label="Schätzung ${esc(x.t.name)}"><em id="tbd-${x.t.id}"></em>`).join('')}</div><div>Wer am nächsten liegt, kommt im Finale vor die anderen.</div></div>`}
   if(sl.k==='f')h+=`<div class="notes"><div><b>Finale</b>Mit «Weiter» werden die Plätze 3, 2 und 1 nacheinander enthüllt.</div>${ranked(S.rounds,true).filter(x=>x.rank<=3).map(x=>`<div>${x.rank}. ${esc(x.t.name)} – ${x.sum} Punkte</div>`).join('')}</div>`;
   $('notes').innerHTML=h;updTbd();
 }
 function updTbd(){tied().forEach(x=>{const e=$('tbd-'+x.t.id),dv=tbDist(x.t);if(e)e.textContent=dv==null?'':'± '+(+dv.toFixed(2))})}
 $('notes').addEventListener('input',e=>{
   const i=e.target;
+  if(i.id==='tbSel'){S.tbi=+i.value;S.tbv={};notesFor=null;renderNotes();changed();return}
   if(i.dataset.tbv){S.tbv[i.dataset.tbv]=i.value;updTbd();changed();return}
   if(!i.dataset.t)return;const t=S.teams.find(x=>x.id===i.dataset.t);if(!t)return;
   let v=n(i.value);if(v!=null&&v<0)v=0;t.pts[+i.dataset.r]=v;i.classList.toggle('bad',v>S.q);
@@ -655,7 +656,7 @@ const filled=r=>Array.from({length:S.q},(_,i)=>qd(r,i)).filter(d=>d.t||d.img||d.
 function renderRtabs(){$('rtabs').innerHTML=Array.from({length:S.rounds},(_,r)=>`<button data-r="${r}" aria-pressed="${r===qr}"><span class="dot" style="background:var(--r${r+1})"></span>Runde ${r+1} <small id="rc${r}">${filled(r)}/${S.q}</small></button>`).join('')}
 function mediaCtl(d,key){
   return `${d.img?`<img data-mid="${esc(d.img)}" alt="Bild">`:''}<label class="fbtn"><input type="file" accept="image/*" data-up="img" data-k="${key}"><span>${d.img?'Bild ersetzen':'Bild'}</span></label>${d.img?`<button class="ghost" data-rm="img" data-k="${key}">Bild entfernen</button>`:''}`+
-    (key==='tb'?'':`${d.aud?`<audio controls preload="none" data-mid="${esc(d.aud)}"></audio>`:''}<label class="fbtn"><input type="file" accept="audio/*" data-up="aud" data-k="${key}"><span>${d.aud?'Audio ersetzen':'Audio'}</span></label>${d.aud?`<button class="ghost" data-rm="aud" data-k="${key}">Audio entfernen</button>`:''}`);
+    (String(key).startsWith('tb')?'':`${d.aud?`<audio controls preload="none" data-mid="${esc(d.aud)}"></audio>`:''}<label class="fbtn"><input type="file" accept="audio/*" data-up="aud" data-k="${key}"><span>${d.aud?'Audio ersetzen':'Audio'}</span></label>${d.aud?`<button class="ghost" data-rm="aud" data-k="${key}">Audio entfernen</button>`:''}`);
 }
 function fillMedia(root){root.querySelectorAll('[data-mid]').forEach(el=>media(el.dataset.mid).then(u=>{if(u)el.src=u}))}
 function renderQ(){
@@ -677,9 +678,17 @@ function renderQ(){
       </details></div></div>`}
   $('qed').innerHTML=h;fillMedia($('qed'));
 }
-function renderTb(){$('tbT').value=S.tb.t;$('tbA').value=S.tb.a;$('tbMedia').innerHTML=mediaCtl(S.tb,'tb');fillMedia($('tbMedia'))}
-$('tbT').oninput=e=>{S.tb.t=e.target.value;changed()};
-$('tbA').oninput=e=>{S.tb.a=e.target.value;notesFor=null;changed()};
+function renderTb(){
+  $('tbList').innerHTML=S.tbs.map((d,j)=>`<div class="qc" data-j="${j}" style="--c:var(--r2)"><div class="qn">${j+1}</div><div class="qf">
+    <label>Schätzfrage<textarea id="tbt-${j}" data-tf="t" rows="2" placeholder="z. B. Wie viele Stufen hat der Kult-Turm?">${esc(d.t)}</textarea></label>
+    <label>Antwort (Zahl)<input id="tba-${j}" data-tf="a" inputmode="decimal" placeholder="z. B. 128" value="${esc(d.a)}"></label>
+    <div class="media">${mediaCtl(d,'tb'+j)}${S.tbs.length>1?`<button class="ghost" data-tbdel="${j}">Schätzfrage löschen</button>`:''}</div></div></div>`).join('');
+  fillMedia($('tbList'));
+}
+$('tbList').addEventListener('input',e=>{const f=e.target.dataset.tf,c=e.target.closest('[data-j]');if(!f||!c)return;S.tbs[+c.dataset.j][f]=e.target.value;notesFor=null;changed()});
+$('tbList').addEventListener('click',async e=>{const b=e.target.closest('[data-tbdel]');if(!b)return;const j=+b.dataset.tbdel;
+  if(await ask('Schätzfrage löschen?',`Schätzfrage ${j+1} wird gelöscht.`)){S.tbs.splice(j,1);S.tbi=0;S.tbv={};renderTb();notesFor=null;changed()}});
+$('tbAdd').onclick=()=>{S.tbs.push({t:'',a:''});renderTb();changed();$('tbt-'+(S.tbs.length-1)).focus()};
 $('rtabs').onclick=e=>{const b=e.target.closest('button');if(b){qr=+b.dataset.r;renderQ()}};
 $('qed').addEventListener('input',e=>{
   const el=e.target,c=el.closest('.qc');if(!c||!el.dataset.f)return;
@@ -698,13 +707,13 @@ async function onUpload(e){
     el.value='';renderQ();changed();toast(`${Math.min(ii,S.q)} Bilder, ${Math.min(ai,S.q)} Audios zugeordnet${bad?` · ${bad} Dateien übersprungen`:''}`);return}
   if(!el.dataset.up||!el.files[0])return;
   try{const id=await addFile(el.files[0],el.dataset.up);
-    if(el.dataset.k==='tb'){S.tb.img=id;renderTb()}else{setQ(qr,+el.dataset.k,el.dataset.up,id);renderQ()}changed();notesFor=null;audFor=null}
+    if(el.dataset.k.startsWith('tb')){S.tbs[+el.dataset.k.slice(2)].img=id;renderTb()}else{setQ(qr,+el.dataset.k,el.dataset.up,id);renderQ()}changed();notesFor=null;audFor=null}
   catch(err){ask('Datei nicht lesbar',el.dataset.up==='img'?'Bitte ein JPG, PNG, GIF oder WebP wählen.':'Bitte eine MP3-, M4A-, WAV- oder OGG-Datei wählen.',true)}
 }
 function onRemove(e){const b=e.target.closest('[data-rm]');if(!b)return;
-  if(b.dataset.k==='tb'){delete S.tb.img;renderTb()}else{setQ(qr,+b.dataset.k,b.dataset.rm,null);renderQ()}changed();audFor=null}
-$('qed').addEventListener('change',onUpload);$('tbMedia').addEventListener('change',onUpload);
-$('qed').addEventListener('click',onRemove);$('tbMedia').addEventListener('click',onRemove);
+  if(b.dataset.k.startsWith('tb')){delete S.tbs[+b.dataset.k.slice(2)].img;renderTb()}else{setQ(qr,+b.dataset.k,b.dataset.rm,null);renderQ()}changed();audFor=null}
+$('qed').addEventListener('change',onUpload);$('tbList').addEventListener('change',onUpload);
+$('qed').addEventListener('click',onRemove);$('tbList').addEventListener('click',onRemove);
 $('qed').addEventListener('click',e=>{
   if(e.target.id!=='pasteGo')return;
   const rows=$('pasteTa').value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(l.includes('\t')?'\t':';').map(s=>s.trim()));
@@ -718,13 +727,15 @@ function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL
 
 /* ----- settings ----- */
 function renderSettings(){$('cfgTitle').value=S.title;$('cfgRounds').value=S.rounds;$('cfgQ').value=S.q;$('cfgWelcome').value=S.welcome;
-  $('modQ').checked=S.mod.questions;$('modA').checked=S.mod.answers;$('modA').disabled=!S.mod.questions}
+  $('modQ').checked=S.mod.questions;$('modA').checked=S.mod.answers;$('modA').disabled=!S.mod.questions;
+  $('modS').checked=S.mod.showAns;$('modS').disabled=!S.mod.questions||!S.mod.answers}
 $('cfgTitle').oninput=e=>{S.title=e.target.value;renderMeta();changed()};
 $('cfgWelcome').oninput=e=>{S.welcome=e.target.value;changed()};
 $('cfgRounds').onchange=e=>{S.rounds=Math.min(8,Math.max(1,n(e.target.value)||6));renderAll();changed()};
 $('cfgQ').onchange=e=>{S.q=Math.min(30,Math.max(1,n(e.target.value)||8));renderAll();changed()};
 $('modQ').onchange=e=>{S.mod.questions=e.target.checked;renderAll();changed()};
 $('modA').onchange=e=>{S.mod.answers=e.target.checked;renderAll();changed()};
+$('modS').onchange=e=>{S.mod.showAns=e.target.checked;renderAll();changed()};
 
 function renderMeta(){$('meta').textContent=(S.title?S.title+' · ':'')+`${S.teams.length} Teams · ${S.rounds} Runden à ${S.q} Fragen`+(S.mod.questions?'':' · Fragen werden vorgelesen')}
 function renderAll(){notesFor=null;audFor=null;renderMeta();renderTable();renderSettings();renderQ();renderTb();renderNotes();paintAll();renderArch()}
@@ -762,21 +773,23 @@ $('arch').addEventListener('click',async e=>{
   if(b.dataset.a==='del'&&await ask('Aus dem Archiv löschen?',`«${name}» wird auf diesem Laptop gelöscht.`)){ARCH=ARCH.filter(y=>y.nid!==nid);store.set('archive',ARCH);renderArch()}
 });
 $('save').onclick=async()=>{archiveCur();await download(S,'kult-turm-quiz_'+slug(S.title||today())+'.json');toast('Datei heruntergeladen und im Archiv abgelegt')};
-$('saveQ').onclick=()=>download({kind:'ktq-fragen',v:3,title:S.title,rounds:S.rounds,q:S.q,qs:S.qs,tb:S.tb},'kult-turm-quiz_fragen_'+slug(S.title||today())+'.json');
+$('saveQ').onclick=()=>download({kind:'ktq-fragen',v:3,title:S.title,rounds:S.rounds,q:S.q,qs:S.qs,tbs:S.tbs},'kult-turm-quiz_fragen_'+slug(S.title||today())+'.json');
 async function loadFile(e){
   const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(/\.docx$/i.test(f.name)){importDocx(f);return}
+  if(/\.doc$/i.test(f.name)){ask('Altes Word-Format',`«${f.name}» ist im alten .doc-Format. Bitte in Word mit «Speichern unter» als .docx speichern und dann importieren.`,true);return}
   let x;try{x=JSON.parse(await f.text())}catch(err){}
   if(x&&x.kind==='ktq-fragen'){
     if(!await ask('Fragen übernehmen?',`Die Fragen aus «${f.name}» ersetzen die aktuellen Fragen (${x.rounds} Runden à ${x.q} Fragen). Teams und Punkte bleiben.`))return;
     toast('Fragen werden geladen …');await unpackMedia(x);
-    S.rounds=x.rounds||S.rounds;S.q=x.q||S.q;S.qs=Array.isArray(x.qs)?x.qs:[];S.tb=Object.assign({t:'',a:''},x.tb);S.mod.questions=true;renderAll();changed();toast('Fragen geladen');return}
+    S.rounds=x.rounds||S.rounds;S.q=x.q||S.q;S.qs=Array.isArray(x.qs)?x.qs:[];S.tbs=x.tbs||(x.tb?[x.tb]:[]);S.tbi=0;S.tbv={};S.mod.questions=true;S=norm(S);renderAll();changed();toast('Fragen geladen');return}
   if(!x||!Array.isArray(x.teams)){ask('Konnte nicht laden',`«${f.name}» ist keine gespeicherte Quiz-Datei.`,true);return}
   if(hasPts(S)&&x.nid!==S.nid&&!await ask('Abend laden?','Der aktuelle Abend wird vorher im Archiv abgelegt.'))return;
   await unpackMedia(x);archiveCur();useState(x);archiveCur();toast('Abend geladen');
 }
-$('openFile').addEventListener('change',loadFile);$('openQ').addEventListener('change',loadFile);
+$('openFile').addEventListener('change',loadFile);$('openQ').addEventListener('change',loadFile);$('openDocx').addEventListener('change',loadFile);
 $('newNight').onclick=async()=>{if(await ask('Abend abschliessen?','Der aktuelle Abend wird im Archiv abgelegt. Danach startet ein neuer Abend mit denselben Teams, leeren Punkten und leeren Fragen.')){
-  archiveCur();S.teams.forEach(t=>t.pts=[]);S.title='';S.qs=[];S.tb={t:'',a:''};S.tbv={};S.cur='w';S.nid=uid();V={pause:false,play:null};renderAll();changed();toast('Neuer Abend gestartet');location.hash='teams'}};
+  archiveCur();S.teams.forEach(t=>t.pts=[]);S.title='';S.qs=[];S.tbs=[{t:'',a:''}];S.tbi=0;S.tbv={};S.cur='w';S.nid=uid();V={pause:false,play:null};renderAll();changed();toast('Neuer Abend gestartet');location.hash='teams'}};
 
 /* ----- boot ----- */
 (async()=>{
@@ -789,6 +802,92 @@ $('newNight').onclick=async()=>{if(await ask('Abend abschliessen?','Der aktuelle
   renderAll();route();$('status').textContent='Gespeichert ✓';
   store.set('state',clone(S));store.set('archive',ARCH);
 })();
+}
+
+/* ----- Word (.docx) import: read the zip in the browser, no library needed ----- */
+async function unzip(buf){
+  const dv=new DataView(buf);let e=buf.byteLength-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('zip');
+  const cnt=dv.getUint16(e+10,true),files={};let p=dv.getUint32(e+16,true);
+  for(let i=0;i<cnt&&dv.getUint32(p,true)===0x02014b50;i++){
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[new TextDecoder().decode(new Uint8Array(buf,p+46,nl))]={m:dv.getUint16(p+10,true),size:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};
+    p+=46+nl+xl+cl;
+  }
+  const read=async name=>{const f=files[name];if(!f)return null;
+    const o=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),data=new Uint8Array(buf,o,f.size);
+    if(f.m===0)return new Blob([data]);if(f.m!==8||!('DecompressionStream' in self))throw new Error('deflate');
+    return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()};
+  return{files,read};
+}
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',RNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+/* the document as a flat list of lines and pictures, in reading order */
+async function docxItems(file){
+  const z=await unzip(await file.arrayBuffer()),xml=await z.read('word/document.xml');if(!xml)throw new Error('nodoc');
+  const doc=new DOMParser().parseFromString(await xml.text(),'application/xml'),rel={};
+  const rx=await z.read('word/_rels/document.xml.rels');
+  if(rx)new DOMParser().parseFromString(await rx.text(),'application/xml').querySelectorAll('Relationship').forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const items=[];
+  for(const para of doc.getElementsByTagNameNS(W,'p')){
+    if(para.parentNode.closest&&para.parentNode.closest('p'))continue;
+    let line='';const flush=()=>{line.split('\n').forEach(l=>{l=l.replace(/\s+/g,' ').trim();if(l)items.push({t:l})});line=''};
+    const w=document.createTreeWalker(para,NodeFilter.SHOW_ELEMENT);let el;
+    while(el=w.nextNode()){
+      const ln=el.localName;
+      if(ln==='t')line+=el.textContent;else if(ln==='br'||ln==='cr')line+='\n';else if(ln==='tab')line+=' ';
+      else if(ln==='blip'){const id=el.getAttributeNS(RNS,'embed'),tg=rel[id];if(tg){flush();items.push({img:'word/'+tg.replace(/^\.?\//,'').replace(/^word\//,'')})}}
+    }
+    flush();
+  }
+  return{items,z};
+}
+function parseItems(items){
+  const rounds=[],tb=[],head=[];let cur=null,q=null,inTb=false;
+  const newRound=note=>{cur={qs:[],loose:[],note};rounds.push(cur);q=null;inTb=false};
+  for(const it of items){
+    if(it.img){
+      if(inTb){if(tb.length&&!tb[tb.length-1].img)tb[tb.length-1].img=it.img;continue}
+      if(!cur)newRound('');
+      if(q&&!q.img)q.img=it.img;else{q={img:it.img};cur.qs.push(q)}continue}
+    let t=it.t,m;
+    if(m=t.match(/^runde\s*(\d+)\s*[:.\-–]?\s*(.*)$/i)){newRound(m[2]);continue}
+    if(t.length<40&&/^(sch[aä]tz|stech)/i.test(t)&&!/^frage/i.test(t)){inTb=true;cur=null;q=null;continue}
+    if(m=t.match(/^frage\s*\d*\s*[:.\-–)]\s*(.*)$/i)){
+      let qt=m[1],a;const sp=qt.match(/^(.*?)\s+(?:antwort|lösung)\s*:\s*(.*)$/i);if(sp){qt=sp[1];a=sp[2]}
+      q={t:qt};if(a!=null)q.a=a;
+      if(inTb)tb.push(q);else{if(!cur)newRound('');cur.qs.push(q)}continue}
+    if(m=t.match(/^(?:antwort|lösung)\s*[:.\-–]\s*(.*)$/i)){if(q)q.a=(q.a?q.a+' ':'')+m[1];continue}
+    if(inTb){if(q&&q.a==null)q.t+='\n'+t;continue}
+    if(!cur){head.push(t);continue}
+    if(q&&q.a==null&&q.t!=null)q.t+='\n'+t;else cur.loose.push(t);
+  }
+  /* rounds without "Frage:" lines (e.g. a tasting round): the lines are the answers, extra leading lines describe the round */
+  for(const r of rounds){
+    if(!r.qs.length&&r.loose.length){const extra=Math.max(0,r.loose.length-S.q);r.desc=r.loose.slice(0,extra).join(' ');r.qs=r.loose.slice(extra).map(a=>({a}))}
+    const note=[r.note,r.desc].filter(Boolean).join(': ');
+    if(note&&r.qs[0])r.qs[0].info=(r.qs[0].info?r.qs[0].info+' · ':'')+note;
+    r.qs.forEach(d=>{if(d.a!=null)d.a=String(d.a).trim();if(d.t!=null)d.t=String(d.t).trim()});
+  }
+  return{rounds:rounds.filter(r=>r.qs.length),tb,head};
+}
+async function importDocx(file){
+  let res;
+  try{const{items,z}=await docxItems(file);res=parseItems(items);res.z=z}
+  catch(err){ask('Word-Datei nicht lesbar',`«${file.name}» konnte nicht gelesen werden. Bitte als .docx speichern (Word: «Speichern unter» → Word-Dokument). Falls es weiterhin nicht klappt: Fragen per Excel-Einfügen erfassen.`,true);return}
+  const{rounds,tb,head}=res;
+  if(!rounds.length){ask('Keine Fragen gefunden','Im Dokument wurden keine Runden oder Fragen erkannt. Erwartet werden Überschriften wie «Runde 1» und Zeilen, die mit «Frage:» und «Antwort:» beginnen.',true);return}
+  const R=Math.min(8,rounds.length),Q=Math.min(30,Math.max(...rounds.map(r=>r.qs.length))),nimg=rounds.reduce((a,r)=>a+r.qs.filter(d=>d.img).length,0);
+  const odd=rounds.slice(0,R).map((r,j)=>r.qs.length!==Q?`Runde ${j+1}: ${r.qs.length} Fragen`:'').filter(Boolean);
+  if(!await ask('Word-Datei übernehmen?',`Erkannt: ${R} Runden à ${Q} Fragen${nimg?`, ${nimg} Bilder`:''}${tb.length?`, ${tb.length} Schätzfragen`:''}.${odd.length?' Abweichend: '+odd.join(', ')+'.':''}${rounds.length>8?' Mehr als 8 Runden: nur die ersten 8 werden übernommen.':''} Die bisherigen Fragen werden ersetzt, Teams und Punkte bleiben.`))return;
+  toast('Word-Datei wird übernommen …');
+  const pic=async path=>{try{const b=await res.z.read(path);return b?putMedia(await shrink(b)):null}catch(e){return null}};
+  const qs=[];
+  for(const r of rounds.slice(0,R)){const row=[];for(const d of r.qs.slice(0,Q)){const o={};if(d.t)o.t=d.t;if(d.a)o.a=d.a;if(d.info)o.info=d.info;if(d.img){const id=await pic(d.img);if(id)o.img=id}row.push(o)}qs.push(row)}
+  const tbs=[];for(const d of tb){const o={t:d.t||'',a:d.a||''};if(d.img){const id=await pic(d.img);if(id)o.img=id}tbs.push(o)}
+  S.rounds=R;S.q=Q;S.qs=qs;if(tbs.length){S.tbs=tbs;S.tbi=0;S.tbv={}}S.mod.questions=true;
+  if(!S.title&&head.length)S.title=head.slice(0,2).join(' · ');
+  S=norm(S);qr=0;renderAll();changed();toast(`${R} Runden aus «${file.name}» übernommen`);
 }
 
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}

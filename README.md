@@ -9,7 +9,7 @@ Software für den Quizabend im Kult-Turm. Damit erfasst du Teams, Fragen und Pun
 | Bereich | Wofür |
 |---|---|
 | **Teams & Punkte** | Teamnamen und Punkte pro Runde, mit Vorschau der Rangliste |
-| **Fragen** | Fragen und Antworten pro Runde. Optional mit Bild, Audio, Auswahlantworten (A–D) und Notiz für dich, dazu die Stechfrage |
+| **Fragen** | Fragen und Antworten pro Runde. Optional mit Bild, Audio, Auswahlantworten (A–D) und Notiz für dich, dazu die Stechfrage(n). Import aus Word |
 | **Show** | Steuerung des Beamers: aktuelle und nächste Folie, Antwort für dich, Punkteingabe, Audio-Player, Pause |
 | **Einstellungen & Archiv** | Titel, Runden, Fragen pro Runde, Begrüssungstext, Module ein/aus, frühere Abende |
 
@@ -17,7 +17,8 @@ Software für den Quizabend im Kult-Turm. Damit erfasst du Teams, Fragen und Pun
 
 Unter **Einstellungen** gibt es zwei Schalter:
 - **«Fragen am Beamer zeigen»:** Aus heisst, du liest die Fragen vor. Die Show zeigt dann nur den Rundenstart, «Antworten abgeben», den Zwischenstand und das Finale. Im Bereich «Fragen» bleibt dann nur die Stechfrage.
-- **«Auflösung nach jeder Runde zeigen»:** Nach der Abgabe gehst du die Fragen mit den richtigen Antworten nochmals durch. Bei Auswahlantworten wird die richtige farbig markiert.
+- **«Auflösung nach jeder Runde zeigen»:** Nach der Abgabe gehst du die Fragen nochmals durch und liest die Antworten vor. Du siehst sie auf dem Laptop, der Beamer zeigt nur die Frage.
+- **«Richtige Antwort auch auf dem Beamer einblenden»:** Normalerweise aus, weil die Antworten mündlich vorgelesen werden. Eingeschaltet erscheint die Antwort auf der Auflösung, und bei Auswahlantworten wird die richtige farbig markiert.
 
 ## Ablauf der Show
 
@@ -35,13 +36,24 @@ Die **Übersicht** zeigt am Ende jeder Runde alle Fragen als Kacheln: Text, Bild
 
 ## Stechfrage
 
-Unter «Fragen» → «Stechfrage» erfasst du eine Schätzfrage mit einer Zahl als Antwort. Die Show zeigt sie **nur**, wenn nach der letzten Runde Teams auf den Plätzen 1–3 punktgleich sind. Du trägst die Schätzungen der betroffenen Teams im Bereich «Show» ein. Die Auflösung zeigt, wer am nächsten liegt, und das Finale berücksichtigt das automatisch.
+Unter «Fragen» → «Stechfrage» erfasst du eine oder mehrere Schätzfragen mit einer Zahl als Antwort («+ Schätzfrage»). Gibt es nach der ersten Schätzfrage wieder Gleichstand, wählst du in der Show die nächste aus. Die Show zeigt sie **nur**, wenn nach der letzten Runde Teams auf den Plätzen 1–3 punktgleich sind. Du trägst die Schätzungen der betroffenen Teams im Bereich «Show» ein. Die Auflösung zeigt, wer am nächsten liegt, und das Finale berücksichtigt das automatisch.
 
 Wenn es danach immer noch unentschieden ist, teilen sich die Teams den Platz. Ein Podestplatz, den es dadurch nicht gibt, wird übersprungen.
 
+## Fragen aus Word übernehmen
+
+Unter «Fragen» → **«Word-Datei importieren»** (oder einfach mit «Laden») liest die App ein Word-Dokument (.docx) ein. Sie erkennt:
+
+- Überschriften wie **«Runde 1»**, «Runde 5 - Spezialrunde»
+- Zeilen mit **«Frage:»** und **«Antwort:»**, als eigene Absätze oder im selben Absatz
+- einen Abschnitt **«Schätzfragen»** oder «Stechfrage» für die Stechfrage
+- Bilder im Dokument, die zur jeweiligen Frage kommen
+
+Hat eine Runde keine «Frage:»-Zeilen (z. B. eine Verkostung), werden die Zeilen als Antworten übernommen. Vor dem Übernehmen zeigt die App, was sie erkannt hat. Teams und Punkte bleiben dabei erhalten. Alte .doc-Dateien zuerst in Word als .docx speichern. Kontrolliere nach dem Import kurz die Runden.
+
 ## Vorbereitung zuhause
 
-1. Öffne die App, wähle «Fragen» und erfasse die Fragen. Du kannst sie auch aus Excel einfügen: Spalten Frage, Antwort und optional Notiz markieren, kopieren und unter «Aus Excel oder Tabelle einfügen» einfügen.
+1. Öffne die App, wähle «Fragen» und erfasse die Fragen, oder importiere dein Word-Dokument. Du kannst sie auch aus Excel einfügen: Spalten Frage, Antwort und optional Notiz markieren, kopieren und unter «Aus Excel oder Tabelle einfügen» einfügen.
 2. Klicke auf **«Fragen speichern»**. Die Datei nimmst du mit, z. B. per Mail oder auf einem USB-Stick.
 
 ## Am Abend
