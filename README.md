@@ -30,6 +30,7 @@ Die **Übersicht** zeigt am Ende jeder Runde alle Fragen als Kacheln: Text, Bild
 
 - Jede Frage kann ein **Bild** und/oder ein **Audio** haben (Bild: JPG/PNG/GIF/WebP, Audio: MP3/M4A/WAV/OGG).
 - Eine Frage **nur mit Bild** (ohne Fragetext) zeigt das Bild gross auf der ganzen Folie.
+- Fotos erscheinen immer im gleichen Rahmen, egal ob Hoch- oder Querformat. Auf der Frage-Folie ist das ganze Foto sichtbar, der Rest des Rahmens wird mit einer unscharfen Version desselben Fotos gefüllt. In der Übersicht füllen die Fotos die Kacheln ganz aus, die Ränder können dabei leicht abgeschnitten sein.
 - Eine Frage **nur mit Audio** zeigt «Musikstück 3» mit einer Equalizer-Animation, die sich bewegt, solange die Musik läuft.
 - **Mehrere Bilder/Audios hochladen:** Alle Dateien einer Runde auf einmal wählen. Sie werden nach Dateiname sortiert und den Fragen 1, 2, 3 … zugeordnet. Tipp: Dateien so benennen: `01_…`, `02_…`.
 - Die Musik spielt auf dem Laptop. Im Bereich «Show» erscheint dafür ein Player, oder du drückst **A**. Der Ton kommt aus dem Laptop bzw. der angeschlossenen Anlage.
