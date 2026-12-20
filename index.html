@@ -1064,7 +1064,7 @@ async function importDocx(file){
   if(!rounds.length){ask('Keine Fragen gefunden','Im Dokument wurden keine Runden oder Fragen erkannt. Erwartet werden Überschriften wie «Runde 1» und Zeilen, die mit «Frage:» und «Antwort:» beginnen.',true);return}
   const R=Math.min(8,rounds.length),Q=Math.min(30,Math.max(...rounds.map(r=>r.qs.length))),nimg=rounds.reduce((a,r)=>a+r.qs.filter(d=>d.img).length,0);
   const odd=rounds.slice(0,R).map((r,j)=>r.qs.length!==Q?`Runde ${j+1}: ${r.qs.length} Fragen`:'').filter(Boolean);
-  if(!await ask('Word-Datei übernehmen?',`Erkannt: ${R} Runden à ${Q} Fragen${nimg?`, ${nimg} Bilder`:''}${tb.length?`, ${tb.length} Schätzfragen`:''}.${odd.length?' Abweichend: '+odd.join(', ')+'.':''}${rounds.length>8?' Mehr als 8 Runden: nur die ersten 8 werden übernommen.':''} Die bisherigen Fragen werden ersetzt, Teams und Punkte bleiben.`))return;
+  if(!await ask('Word-Datei übernehmen?',`Erkannt: ${R} Runden à ${Q} Fragen${nimg?`, ${nimg} Bilder`:''}${tb.length?`, ${tb.length} Schätzfrage${tb.length>1?"n":""}`:''}.${odd.length?' Abweichend: '+odd.join(', ')+'.':''}${rounds.length>8?' Mehr als 8 Runden: nur die ersten 8 werden übernommen.':''} Die bisherigen Fragen werden ersetzt, Teams und Punkte bleiben.`))return;
   toast('Word-Datei wird übernommen …');
   const pic=async path=>{try{const b=await res.z.read(path);return b?putMedia(await shrink(b)):null}catch(e){return null}};
   const qs=[];
