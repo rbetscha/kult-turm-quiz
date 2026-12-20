@@ -28,7 +28,7 @@ Die **Übersicht** zeigt am Ende jeder Runde alle Fragen als Kacheln: Text, Bild
 
 ## Intro-Musik
 
-Die Kult-Turm Quiz-Night hat eine eigene Intro-Melodie (ca. 25 Sekunden). Auf der Begrüssungsfolie erscheint im Bereich «Show» der Player «Intro-Musik»: mit **A** oder ▶ starten. Der Beamer zeigt dazu eine kleine Equalizer-Animation. Schaltest du weiter, wird die Musik sanft ausgeblendet. Unter «Einstellungen» lässt sie sich mit «Intro-Musik auf der Begrüssung» ausschalten.
+Die Kult-Turm Quiz-Night hat ein eigenes, spannendes Orchester-Intro (10 Sekunden). Auf der Begrüssungsfolie erscheint im Bereich «Show» der Player «Intro-Musik»: mit **A** oder ▶ starten. Der Beamer zeigt dazu eine kleine Equalizer-Animation. Schaltest du weiter, wird die Musik sanft ausgeblendet. Unter «Einstellungen» lässt sie sich mit «Intro-Musik auf der Begrüssung» ausschalten.
 
 ## Bilder- und Musikrunden
 
@@ -103,7 +103,7 @@ Das **Archiv** («Einstellungen & Archiv») zeigt die früheren Abende auf diese
 
 ## Technisches
 
-Die App besteht aus einer einzigen Datei, `index.html`, dazu die Intro-Musik `intro.mp3` (komponiert mit `tools/intro-compose.py`). Sie braucht keinen Server und kein Login. Daten werden nur ins Internet übertragen, wenn du den Online-Speicher (Supabase) benutzt. Das Beamer-Fenster ist dieselbe Seite mit `#beamer` und wird über die Browser-Fenster synchronisiert.
+Die App besteht aus einer einzigen Datei, `index.html`, dazu die Intro-Musik `intro.mp3` (erstellt mit Suno, Pro-Abo). Sie braucht keinen Server und kein Login. Daten werden nur ins Internet übertragen, wenn du den Online-Speicher (Supabase) benutzt. Das Beamer-Fenster ist dieselbe Seite mit `#beamer` und wird über die Browser-Fenster synchronisiert.
 
 ### Online-Speicher neu einrichten (nur falls nötig)
 
