@@ -28,7 +28,7 @@ Die **Übersicht** zeigt am Ende jeder Runde alle Fragen als Kacheln: Text, Bild
 
 ## Intro-Musik
 
-Die Kult-Turm Quiz-Night hat ein eigenes, spannendes Orchester-Intro (10 Sekunden). Auf der Begrüssungsfolie erscheint im Bereich «Show» der Player «Intro-Musik»: mit **A** oder ▶ starten. Der Beamer zeigt dazu eine kleine Equalizer-Animation. Schaltest du weiter, wird die Musik sanft ausgeblendet. Unter «Einstellungen» lässt sie sich mit «Intro-Musik auf der Begrüssung» ausschalten.
+Die Kult-Turm Quiz-Night hat ein eigenes, spannendes Orchester-Intro (15 Sekunden). Auf der Begrüssungsfolie erscheint im Bereich «Show» der Player «Intro-Musik»: mit **A** oder ▶ starten. Der Beamer zeigt dazu eine kleine Equalizer-Animation. Schaltest du weiter, wird die Musik sanft ausgeblendet. Unter «Einstellungen» lässt sie sich mit «Intro-Musik auf der Begrüssung» ausschalten.
 
 ## Bilder- und Musikrunden
 
