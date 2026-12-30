@@ -10,7 +10,7 @@ Software für den Quizabend im Kult-Turm. Damit erfasst du Teams, Fragen und Pun
 |---|---|
 | **Teams & Punkte** | Teamnamen und Punkte pro Runde, mit Vorschau der Rangliste |
 | **Fragen** | Fragen und Antworten pro Runde. Optional mit Bild, Audio, Auswahlantworten (A–D) und Notiz für dich, dazu die Stechfrage(n). Import aus Word |
-| **Show** | Steuerung des Beamers: aktuelle und nächste Folie, Antwort für dich, Punkteingabe, Audio-Player |
+| **Show** | Steuerung des Beamers: aktuelle und nächste Folie, Antwort für dich, Punkteingabe, Audio-Player, Timer |
 | **Einstellungen & Archiv** | Titel, Runden, Fragen pro Runde, Begrüssungstext, Module ein/aus, frühere Abende |
 | **Anleitung** | Diese Anleitung, direkt in der App |
 
@@ -29,6 +29,15 @@ Die **Übersicht** zeigt am Ende jeder Runde alle Fragen als Kacheln: Text, Bild
 ## Intro-Musik
 
 Die Kult-Turm Quiz-Night hat ein eigenes, spannendes Orchester-Intro (15 Sekunden). Auf der Begrüssungsfolie erscheint im Bereich «Show» der Player «Intro-Musik»: mit **A** oder ▶ starten. Der Beamer zeigt dazu eine kleine Equalizer-Animation. Schaltest du weiter, wird die Musik sanft ausgeblendet. Unter «Einstellungen» lässt sie sich mit «Intro-Musik auf der Begrüssung» ausschalten.
+
+## Timer (optional)
+
+Unter «Einstellungen» schaltest du **«Timer verwenden»** ein und legst die Dauer fest (Standard: 10 Minuten). Ohne diesen Haken erscheint nirgends ein Timer.
+
+- Im Bereich «Show» erscheint dann der Kasten **«Timer»**: mit **«Start»** oder der Taste **T** starten und anhalten. Erst nach dem Start ist der Countdown auch auf dem Beamer sichtbar.
+- Mit **«−1 Min.» / «+1 Min.»** passt du die Zeit jederzeit an, auch während der Timer läuft. Das ändert nur diesen einen Countdown, nicht die Dauer in den Einstellungen.
+- Der Timer läuft vom Rundenstart über alle Fragen bis zur Übersicht weiter, auch wenn du weiterschaltest. In der nächsten Runde beginnt er wieder mit der vollen Zeit. Er lässt sich auch beim Zwischenstand starten, zum Beispiel für eine Pause.
+- In der letzten Minute wird er gelb. Am Schluss steht «Zeit ist um!», und auf dem Laptop ertönt ein Gong. Die Show schaltet nicht automatisch weiter.
 
 ## Bilder- und Musikrunden
 
@@ -91,7 +100,7 @@ Vor dem Laden wird der aktuelle Abend im Archiv auf diesem Laptop abgelegt.
 4. Bildschirm einrichten:
    - **Erweitert** (empfohlen): Klicke auf **«Beamer öffnen»**, zieh das neue Fenster auf den Beamer und doppelklicke dort für Vollbild. Auf dem Laptop siehst du die Moderatoren-Ansicht mit Antworten und der nächsten Folie.
    - **Gespiegelt**: Wähle im Bereich «Show» **«Vollbild hier»**. Die Antworten hast du dann auf Papier.
-5. Steuerung: **→ / Leertaste** weiter, **←** zurück, **A** Audio abspielen/stoppen. Ein Presenter-Clicker funktioniert auch.
+5. Steuerung: **→ / Leertaste** weiter, **←** zurück, **A** Audio abspielen/stoppen, **T** Timer starten/anhalten (falls eingeschaltet). Ein Presenter-Clicker funktioniert auch.
 6. Punkte trägst du direkt im Bereich «Show» ein, er zeigt immer die aktuelle Runde. Danach mit «Weiter» den Zwischenstand zeigen.
 7. Am Schluss oben auf **«Speichern»** → **«Online speichern»**. Dann hat auch der nächste Host die Teams.
 

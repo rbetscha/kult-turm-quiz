@@ -249,6 +249,18 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 /* pause overlay */
 .sv .pz{position:absolute;inset:0;background:var(--stage);display:none;align-items:center;justify-content:center;text-align:center;z-index:2}
 .sv.paused .pz{display:flex}
+/* optional countdown: small pill at the top, large on slides with free space */
+.sv .tmr{position:absolute;z-index:1;top:2.4cqh;right:6cqw;padding:.9cqh 2.4cqh;border-radius:99px;background:#2a222e;color:#f3eef5;font-weight:800;font-size:4.6cqh;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv .tmr[hidden]{display:none}
+.sv .tmr.mid{right:auto;left:22cqw}
+.sv .tmr.big{top:6cqh;font-size:13cqh;border-radius:2.6cqh;padding:1.6cqh 3.4cqh}
+.sv .tmr.big.done{font-size:7cqh}
+.sv .tmr.off{opacity:.5}
+.sv .tmr.low{background:#ffb000;color:#141016}
+.sv .tmr.done{background:var(--acc,#ff5a36);color:#141016;font-size:3.6cqh}
+.tmbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tmbox output{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-width:92px}
+.tmbox output.low{color:#a8481f}
 .sv .pz h1{font-size:24cqh;color:var(--acc)}
 .sv .pz p{font-size:4cqh;color:#a79fae;margin:2cqh 0 0}
 @media(prefers-reduced-motion:reduce){.sv *{animation:none!important;transition:none!important}}
@@ -338,13 +350,14 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
             <button class="pri big" id="nextB">Weiter ›</button>
             <button id="fullB">Vollbild hier</button>
           </div>
-          <p class="hint"><kbd>→</kbd> <kbd>Leertaste</kbd> weiter · <kbd>←</kbd> zurück · <kbd>A</kbd> Audio abspielen/stoppen · Presenter-Clicker gehen auch.<br>
+          <p class="hint"><kbd>→</kbd> <kbd>Leertaste</kbd> weiter · <kbd>←</kbd> zurück · <kbd>A</kbd> Audio abspielen/stoppen · <span id="tmHint" hidden><kbd>T</kbd> Timer starten/anhalten · </span>Presenter-Clicker gehen auch.<br>
           Laptop und Beamer <b>erweitert</b>: «Beamer öffnen», Fenster auf den Beamer ziehen, dort doppelklicken für Vollbild. Bildschirm <b>gespiegelt</b>: «Vollbild hier».</p>
         </div>
         <div>
           <div class="lbl">Als Nächstes <span id="nxLabel"></span></div>
           <div class="box" id="pvNext"></div>
           <label style="margin-top:14px">Springen zu<select id="jump"></select></label>
+          <div class="notes" id="tmBox" hidden><b>Timer <span id="tmState"></span></b><div class="tmbox"><output id="tmOut">10:00</output><button class="pri" id="tmGo">Start</button><button id="tmLess" aria-label="Eine Minute weniger">−1 Min.</button><button id="tmMore" aria-label="Eine Minute mehr">+1 Min.</button><button class="ghost" id="tmReset">Zurücksetzen</button></div></div>
           <div class="notes" id="audioBox" hidden><b id="audioLbl">Audio zu dieser Frage</b><audio id="player" controls preload="auto"></audio></div>
           <div id="notes"></div>
         </div>
@@ -371,6 +384,8 @@ body.beamer .bh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);b
       <label class="chk"><input type="checkbox" id="modI"><span>Intro-Musik auf der Begrüssung<small>Spannendes Orchester-Intro (15 Sek.). In der Show auf der Begrüssung mit Taste A oder ▶ starten. Beim Weiterschalten wird sie ausgeblendet.</small></span></label>
       <label class="chk"><input type="checkbox" id="modQ"><span>Fragen am Beamer zeigen<small>Aus: Du liest die Fragen vor. Die Show zeigt nur Rundenstart, Antworten abgeben, Zwischenstand und Finale.</small></span></label>
       <label class="chk"><input type="checkbox" id="modA"><span>Auflösung nach jeder Runde zeigen<small>Nach der Abgabe jede Frage nochmals zeigen, zusammen mit der richtigen Antwort. Bei Auswahlantworten wird die richtige farbig markiert.</small></span></label>
+      <label class="chk"><input type="checkbox" id="modT"><span>Timer verwenden<small>Countdown zum Beispiel für die Antwortzeit einer Runde oder die Pause. Du startest ihn in der Show mit «Start» oder Taste T, danach läuft er auf dem Beamer mit. Am Schluss ertönt ein Gong.</small></span></label>
+      <div class="cfg" id="tmCfg" hidden><label>Timer-Dauer in Minuten<input id="cfgTimer" type="number" min="1" max="180" inputmode="numeric"></label></div>
       <div class="row"><button id="newNight">Abend abschliessen &amp; neuen starten</button></div>
     </section>
     <section>
@@ -444,9 +459,10 @@ async function unpackMedia(x){
   for(const d of [x.tb,...(Array.isArray(x.tbs)?x.tbs:[])])if(d)await fix(d,'img');return x;
 }
 
+const tmMin=v=>Math.min(180,Math.max(1,Math.round(+v)||10));
 function norm(x){x=x||{};x.v=3;x.nid=x.nid||uid();x.title=x.title||'';x.rounds=x.rounds||6;x.q=x.q||8;
   x.teams=Array.isArray(x.teams)?x.teams:[];x.teams.forEach(t=>{t.id=t.id||uid();t.pts=Array.isArray(t.pts)?t.pts:[]});
-  x.mod=Object.assign({questions:true,answers:true,intro:true},x.mod);x.qs=Array.isArray(x.qs)?x.qs:[];
+  x.mod=Object.assign({questions:true,answers:true,intro:true,timer:false,timerMin:10},x.mod);x.mod.timerMin=tmMin(x.mod.timerMin);x.qs=Array.isArray(x.qs)?x.qs:[];
   x.tbs=(Array.isArray(x.tbs)?x.tbs:x.tb?[x.tb]:[]).filter(d=>d&&typeof d==='object').map(d=>Object.assign({t:'',a:''},d));if(!x.tbs.length)x.tbs=[{t:'',a:''}];delete x.tb;
   x.tbi=Math.min(Math.max(0,x.tbi|0),x.tbs.length-1);x.tbv=x.tbv&&typeof x.tbv==='object'?x.tbv:{};x.mod=x.mod||{};delete x.mod.showAns;
   x.cur=x.cur||'w';x.welcome=x.welcome||'';return x}
@@ -553,10 +569,23 @@ function svHTML(sl){
 }
 
 /* a show view mounted into any element: the beamer window, the previews, the mirror overlay */
-function mount(el){el.classList.add('sv');el.innerHTML='<div class="slide"></div><div class="pz"><div><h1>Pause</h1><p></p></div></div>';return el}
+/* countdown. V.tm = {nid, ph, on, end, left}: it belongs to one phase of the evening (a round, a Zwischenstand …) and is only shown there.
+   running: end = wall-clock time; stopped: left = remaining ms */
+const tmPh=sl=>'rqc'.includes(sl.k)?'r'+sl.r:sl.k==='s'||sl.k==='a'?sl.k+sl.r:sl.k;
+const tmCur=sl=>S.mod.timer&&V.tm&&V.tm.nid===S.nid&&V.tm.ph===tmPh(sl)?V.tm:null;
+const tmLeft=tm=>tm?(tm.end?Math.max(0,tm.end-Date.now()):tm.left):S.mod.timerMin*6e4;
+const tmFmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const tmEls=new Set();
+function paintTmr(el){const x=el.querySelector('.tmr'),sl=el._tsl,tm=sl&&tmCur(sl);x.hidden=!(tm&&tm.on);if(x.hidden)return;
+  const l=tmLeft(tm),t=l<=0?'Zeit ist um!':tmFmt(l),big=sl.k==='r'||(sl.k==='c'&&!S.mod.questions);
+  x.className='tmr'+(big?' big':'qac'.includes(sl.k)?' mid':'')+(l<=0?' done':l<=6e4?' low':'')+(l>0&&!tm.end?' off':'');if(x.textContent!==t)x.textContent=t}
+setInterval(()=>tmEls.forEach(paintTmr),250);
+
+function mount(el){tmEls.add(el);el.classList.add('sv');el.innerHTML='<div class="slide"></div><div class="tmr" hidden></div><div class="pz"><div><h1>Pause</h1><p></p></div></div>';return el}
 function paint(el,sl,o={}){
   const s=el.firstElementChild,html=svHTML(sl);
   if(el._key!==sl.id||el._html!==html){s.classList.toggle('anim',el._key!==sl.id&&!o.still);s.innerHTML=html;el._key=sl.id;el._html=html}
+  el._tsl=o.still?null:sl;paintTmr(el);
   el.classList.toggle('paused',!!V.pause&&!o.nopause);el.querySelector('.pz p').textContent=S.title||'Kult-Turm Quiz';
 }
 
@@ -587,6 +616,7 @@ if(BEAMER){
     if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();up({ktq:1,t:'nav',d:1})}
     else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();up({ktq:1,t:'nav',d:-1})}
     else if(k==='a'||k==='A')up({ktq:1,t:'audio'});
+    else if(k==='t'||k==='T')up({ktq:1,t:'timer'});
   });
 } else {
 /* ================= LAPTOP (CONTROL) ================= */
@@ -599,6 +629,7 @@ handle=m=>{
   if(m.t==='hello')sendAll({ktq:1,t:'state',S,V});
   if(m.t==='nav')go(m.d);
   if(m.t==='audio')toggleAudio();
+  if(m.t==='timer')tmToggle();
 };
 repaint=()=>paintAll();
 
@@ -614,8 +645,39 @@ function paintAll(){
   $('slLabel').textContent=`${i+1} / ${L.length} · ${sl.g?sl.g+' · ':''}${sl.label}`;
   $('nxLabel').textContent=nx?`${nx.g?nx.g+' · ':''}${nx.label}`:'';
   $('prevB').disabled=i===0;$('nextB').disabled=i>=L.length-1;
+  tmPanel();tmGong();
 
 }
+
+/* ----- timer ----- */
+const TMK='ktq-timer';try{V.tm=JSON.parse(localStorage.getItem(TMK))||null}catch(e){}
+const tmSl=()=>{const L=slides();return L[curIdx(L)]};
+function tmSet(p){const sl=tmSl();V.tm={nid:S.nid,ph:tmPh(sl),on:false,end:null,left:tmLeft(tmCur(sl)),...tmCur(sl),...p};tmSave()}
+function tmSave(){try{V.tm?localStorage.setItem(TMK,JSON.stringify(V.tm)):localStorage.removeItem(TMK)}catch(e){}syncShow()}
+function tmToggle(){if(!S.mod.timer)return;const tm=tmCur(tmSl()),l=tmLeft(tm);
+  if(tm&&tm.end&&l>0)tmSet({end:null,left:l});else tmSet({on:true,end:Date.now()+(l>0?l:S.mod.timerMin*6e4)})}
+function tmAdd(d){const tm=tmCur(tmSl()),l=tmLeft(tm),v=Math.min(180*6e4,l+d*6e4);if(v<=0)return;
+  /* time was already up: the extra minute starts right away */
+  if(tm&&tm.on&&(tm.end||l<=0))tmSet({end:Date.now()+v});else tmSet({left:v})}
+function tmPanel(){const on=S.mod.timer;$('tmBox').hidden=!on;$('tmHint').hidden=!on;if(!on)return;
+  const tm=tmCur(tmSl()),l=tmLeft(tm),run=!!(tm&&tm.end&&l>0),o=$('tmOut');
+  o.textContent=tmFmt(l);o.className=tm&&tm.on&&l<=6e4?'low':'';
+  $('tmState').textContent=run?'läuft':tm&&tm.on?(l<=0?'– Zeit ist um':'angehalten'):'(Taste T)';
+  $('tmGo').textContent=run?'Anhalten':tm&&tm.on&&l>0?'Weiterlaufen':tm&&tm.on?'Neu starten':'Start';
+  $('tmLess').disabled=l<=6e4;$('tmReset').disabled=!tm}
+setInterval(tmPanel,250);
+$('tmGo').onclick=tmToggle;$('tmLess').onclick=()=>tmAdd(-1);$('tmMore').onclick=()=>tmAdd(1);$('tmReset').onclick=()=>{V.tm=null;tmSave()};
+/* gong: scheduled ahead in the audio clock, so it is on time even when the browser slows down this window */
+let tmAC=null,tmNodes=[],tmGongFor=null;
+function tmGong(){const tm=tmCur(tmSl()),end=tm&&tm.end>Date.now()?tm.end:null;if(end===tmGongFor)return;
+  /* already ringing (time is up): let it fade out by itself */
+  if(!(end===null&&tm&&tmGongFor===tm.end))tmNodes.forEach(o=>{try{o.stop()}catch(e){}});
+  tmNodes=[];tmGongFor=end;if(!end)return;
+  try{tmAC=tmAC||new AudioContext();tmAC.resume().then(()=>{if(tmGongFor!==end)return;
+    const t0=tmAC.currentTime+Math.max(0,end-Date.now())/1000;
+    [0,1.1].forEach(d=>[[220,.3,2.6],[329.6,.16,2],[523.3,.1,1.4]].forEach(([fq,v,len])=>{const o=tmAC.createOscillator(),g=tmAC.createGain(),t=t0+d;
+      o.frequency.value=fq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+      o.connect(g).connect(tmAC.destination);o.start(t);o.stop(t+len);tmNodes.push(o)}))}).catch(()=>{})}catch(e){}}
 
 /* ----- show navigation ----- */
 function go(d){const L=slides(),i=Math.min(L.length-1,Math.max(0,curIdx(L)+d));setCur(L[i].id)}
@@ -688,6 +750,7 @@ addEventListener('keydown',e=>{
   if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(1)}
   else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(-1)}
   else if(k==='a'||k==='A')toggleAudio();
+  else if((k==='t'||k==='T')&&!e.ctrlKey&&!e.metaKey)tmToggle();
 });
 
 /* beamer window + mirror overlay */
@@ -809,13 +872,16 @@ function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL
 
 /* ----- settings ----- */
 function renderSettings(){$('cfgTitle').value=S.title;$('cfgRounds').value=S.rounds;$('cfgQ').value=S.q;$('cfgWelcome').value=S.welcome;
-  $('modQ').checked=S.mod.questions;$('modI').checked=S.mod.intro;$('modA').checked=S.mod.answers;$('modA').disabled=!S.mod.questions}
+  $('modQ').checked=S.mod.questions;$('modI').checked=S.mod.intro;$('modA').checked=S.mod.answers;$('modA').disabled=!S.mod.questions;
+  $('modT').checked=S.mod.timer;$('cfgTimer').value=S.mod.timerMin;$('tmCfg').hidden=!S.mod.timer}
 $('cfgTitle').oninput=e=>{S.title=e.target.value;renderMeta();changed()};
 $('cfgWelcome').oninput=e=>{S.welcome=e.target.value;changed()};
 $('cfgRounds').onchange=e=>{S.rounds=Math.min(8,Math.max(1,n(e.target.value)||6));renderAll();changed()};
 $('cfgQ').onchange=e=>{S.q=Math.min(30,Math.max(1,n(e.target.value)||8));renderAll();changed()};
 $('modQ').onchange=e=>{S.mod.questions=e.target.checked;renderAll();changed()};
 $('modA').onchange=e=>{S.mod.answers=e.target.checked;renderAll();changed()};
+$('modT').onchange=e=>{S.mod.timer=e.target.checked;renderAll();changed()};
+$('cfgTimer').onchange=e=>{S.mod.timerMin=tmMin(e.target.value);renderSettings();changed()};
 $('modI').onchange=e=>{S.mod.intro=e.target.checked;audFor=null;renderAll();changed()};
 
 
@@ -870,7 +936,7 @@ async function loadFile(e){
 }
 $('openDocx').addEventListener('change',loadFile);
 $('newNight').onclick=async()=>{if(await ask('Abend abschliessen?','Der aktuelle Abend wird im Archiv abgelegt. Danach startet ein neuer Abend mit denselben Teams, leeren Punkten und leeren Fragen.')){
-  archiveCur();S.teams.forEach(t=>t.pts=[]);S.title='';S.savedAs='';S.qs=[];S.tbs=[{t:'',a:''}];S.tbi=0;S.tbv={};S.cur='w';S.nid=uid();V={pause:false,play:null};renderAll();changed();toast('Neuer Abend gestartet');location.hash='teams'}};
+  archiveCur();S.teams.forEach(t=>t.pts=[]);S.title='';S.savedAs='';S.qs=[];S.tbs=[{t:'',a:''}];S.tbi=0;S.tbv={};S.cur='w';S.nid=uid();V={pause:false,play:null};tmSave();renderAll();changed();toast('Neuer Abend gestartet');location.hash='teams'}};
 
 /* ----- online storage (Supabase): shared library of whole evenings for all hosts -----
    talks to Supabase's REST, Auth and Storage endpoints directly with fetch; no library needed */
